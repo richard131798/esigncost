@@ -1,0 +1,36 @@
+# ESignCost
+
+> eSignature Envelope Overage & Seat Cost Calculator (Browser-Local, Zero Signup)
+
+## Core Calculators & Verified Dataset
+- [5-Provider eSignature Overage Diff Workbench](https://esigncost.com/): Compare DocuSign (with 100-envelope/user/yr overage penalties) vs. signNow, airSlate WorkFlow, DocHub Pro, and pdfFiller with a live 3-year cumulative cost trajectory
+- [DocuSign Envelope Overage Calculator](https://esigncost.com/envelope-overage-calculator/): Model pooled vs. non-pooled per-seat skew penalties ($4.50-$7.00/envelope) and signNow migration savings
+- [Embedded eSignature API Cost Calculator](https://esigncost.com/esignature-api-cost-calculator/): Compare DocuSign API, signNow API, and Dropbox Sign API monthly and annual developer costs
+- [PDF Editor vs. eSign Bundle Calculator](https://esigncost.com/pdf-editor-vs-esign-bundle/): Calculate annual savings from replacing Adobe Acrobat Pro + DocuSign with DocHub Pro, pdfFiller, or airSlate
+- [14-Plan eSignature Pricing & Overage Chart](https://esigncost.com/chart/): Filterable 14-plan specification table across 8 vendors with documented trade-offs and CSV export
+
+## Procurement Guides
+- [All ESignCost Guides](https://esigncost.com/guides/): Research library for SaaS renewal and eSignature cap audits
+- [DocuSign 100-Envelope Limit & Overage Fees (2026)](https://esigncost.com/guides/docusign-100-envelope-limit-overage-fees/)
+- [DocuSign vs. signNow: 3-Year Team Cost Audit](https://esigncost.com/guides/docusign-vs-signnow-3-year-team-cost/)
+- [Best DocuSign Alternatives for Real Estate Teams](https://esigncost.com/guides/best-docusign-alternatives-for-real-estate-teams/)
+- [DocHub vs. pdfFiller for Small Business Contracts](https://esigncost.com/guides/dochub-vs-pdffiller-for-small-business-contracts/)
+- [eSignature Per-Seat vs. Per-Envelope Pricing Guide](https://esigncost.com/guides/esignature-per-seat-vs-per-envelope-pricing/)
+
+## Trust, Authorship & Transparency
+- [About ESignCost](https://esigncost.com/about/): Mission, 14-plan dataset scope, and team overview
+- [Authors & Legal-Tech Reviewers](https://esigncost.com/authors/): Claire Mercer & David Alvarez
+- [Editorial Policy](https://esigncost.com/editorial-policy/): Quarterly pricing audits, AI disclosure, and commercial firewall
+- [How ESignCost Handles Your Data](https://esigncost.com/data-handling/): 100% browser-local execution, zero server storage, zero AI training
+- [Changelog](https://esigncost.com/changelog/): Dated formula releases and rate-card corrections
+- [Contact & Corrections](https://esigncost.com/contact/): Direct editorial desk (`legal@esigncost.com`)
+- [Privacy Policy](https://esigncost.com/privacy/)
+- [Terms of Service](https://esigncost.com/terms/)
+
+## Agentic & Read-Only MCP Discovery
+- [AI Catalog (ARD 1.0)](https://esigncost.com/.well-known/ai-catalog.json)
+- [MCP Server Card](https://esigncost.com/mcp/server-card)
+- [Read-Only MCP Endpoint](https://esigncost.com/mcp): JSON-RPC 2.0 Streamable HTTP (`calculate_esignature_overage_diff`, `calculate_docusign_envelope_overage`, `calculate_esignature_api_cost`, `calculate_pdf_editor_vs_esign_bundle`, `list_esignature_plans_dataset`)
+
+## Contact
+- Email: legal@esigncost.com

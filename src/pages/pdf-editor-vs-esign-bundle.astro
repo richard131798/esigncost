@@ -1,0 +1,336 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLandingGuide from '../components/ToolLandingGuide.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import TopicClusterLinks from '../components/TopicClusterLinks.astro';
+import { SITE } from '../config/site';
+import { calculatePdfBundleSavings } from '../lib/esign-engine';
+
+const initial = calculatePdfBundleSavings({
+  seats: 5,
+  annualEnvelopes: 800,
+  currentPdfTool: 'acrobat-pro',
+  currentEsignTool: 'docusign-standard',
+});
+
+const fmt = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'PDF Editor vs eSign Bundle', item: `${SITE.url}/pdf-editor-vs-esign-bundle/` },
+  ],
+};
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'PDF Editor vs eSign Bundle Cost Calculator',
+  url: `${SITE.url}/pdf-editor-vs-esign-bundle/`,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any (Browser-Based)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+};
+---
+
+<BaseLayout
+  title="PDF Editor vs eSign Bundle Cost Calculator | ESignCost"
+  description="Calculate annual savings from replacing Adobe Acrobat Pro + DocuSign with all-in-one PDF editing and eSign bundles like DocHub Pro or pdfFiller."
+  authorSlug="claire-mercer"
+  reviewerSlug="david-alvarez"
+  datePublished="2026-12-24"
+  dateModified="2026-12-24"
+  lastReviewed="2026-12-24"
+  jsonLd={[appLd, breadcrumbLd]}
+>
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 pt-6 pb-8 space-y-6">
+    <header class="space-y-2">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">Stack Consolidation Audit</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:var(--ink)">
+        Standalone PDF Editor + eSign Stack vs. All-in-One Bundle
+      </h1>
+      <p class="text-sm" style="color:var(--muted)">
+        See how much teams overpay when maintaining separate Adobe Acrobat Pro ($19.99/seat/mo) and DocuSign ($25–$40/seat/mo) licenses compared to bundled platforms.
+      </p>
+    </header>
+
+    <section class="matrix-panel p-4 sm:p-5 space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pb-4 border-b" style="border-color:var(--border)">
+        <label class="block space-y-1 text-xs font-semibold" style="color:var(--muted)">
+          <span>Current PDF Editor</span>
+          <select id="pdf-cur-pdf" class="w-full rounded border px-2.5 py-2 text-sm font-medium" style="background:var(--bg);border-color:var(--border);color:var(--ink)">
+            <option value="acrobat-pro" selected>Adobe Acrobat Pro ($19.99/mo)</option>
+            <option value="acrobat-standard">Acrobat Standard ($12.99/mo)</option>
+            <option value="foxit">Foxit PDF Editor ($10.99/mo)</option>
+            <option value="none">None ($0/mo)</option>
+          </select>
+        </label>
+        <label class="block space-y-1 text-xs font-semibold" style="color:var(--muted)">
+          <span>Current eSign Platform</span>
+          <select id="pdf-cur-esign" class="w-full rounded border px-2.5 py-2 text-sm font-medium" style="background:var(--bg);border-color:var(--border);color:var(--ink)">
+            <option value="docusign-standard" selected>DocuSign Standard ($25/mo)</option>
+            <option value="docusign-business-pro">DocuSign Business Pro ($40/mo)</option>
+            <option value="dropbox-sign-standard">Dropbox Sign Standard ($25/mo)</option>
+          </select>
+        </label>
+        <label class="block space-y-1 text-xs font-semibold" style="color:var(--muted)">
+          <span>Team Seats (<span id="pdf-seats-lbl" class="font-mono font-bold" style="color:var(--ink)">5</span>)</span>
+          <input id="pdf-seats" type="range" min="1" max="50" value="5" class="w-full accent-indigo-700 mt-2" />
+        </label>
+        <label class="block space-y-1 text-xs font-semibold" style="color:var(--muted)">
+          <span>Annual Envelopes (<span id="pdf-env-lbl" class="font-mono font-bold" style="color:var(--ink)">800</span>)</span>
+          <input id="pdf-env" type="range" min="50" max="5000" step="50" value="800" class="w-full accent-indigo-700 mt-2" />
+        </label>
+      </div>
+
+      <!-- Current Split Stack Summary Banner -->
+      <div class="rounded-lg border p-3.5 flex flex-wrap items-center justify-between gap-3" style="background:var(--trap-soft);border-color:var(--trap-border)">
+        <div>
+          <div class="font-mono text-[11px] font-bold uppercase" style="color:var(--trap)">Current Split-Stack Annual Spend</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--body)" id="pdf-stack-detail">
+            PDF Editor {fmt(initial.currentPdfAnnualUsd)} + eSign Base {fmt(initial.currentEsignBaseAnnualUsd)} + Overage {fmt(initial.currentEsignOverageAnnualUsd)}
+          </div>
+        </div>
+        <div class="font-mono text-2xl font-extrabold tabular-nums" style="color:var(--trap)" id="pdf-stack-total">
+          {fmt(initial.currentStackTotalAnnualUsd)}/yr
+        </div>
+      </div>
+
+      <!-- All-in-One Bundle Comparison Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b font-mono text-[11px] uppercase" style="background:var(--bg);border-color:var(--border);color:var(--muted)">
+              <th class="py-2.5 pl-3 pr-2">All-in-One Bundle Option</th>
+              <th class="py-2.5 px-2 text-right">Eff. $/Seat/Mo</th>
+              <th class="py-2.5 px-2 text-right">Annual Cost</th>
+              <th class="py-2.5 px-2 text-right">Annual / 3-Yr Savings</th>
+              <th class="py-2.5 pl-2 pr-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="pdf-tbody" class="divide-y" style="border-color:var(--border-subtle)">
+            {initial.options.map((opt) => {
+              const isBest = opt.id === initial.bestOption.id;
+              return (
+                <tr class={isBest ? 'matrix-row-best' : ''}>
+                  <td class="py-3 pl-3 pr-2">
+                    <div class="font-display font-bold" style="color:var(--ink)">{opt.label}</div>
+                    <div class="text-[11px] mt-0.5" style="color:var(--muted)">{opt.tradeOff}</div>
+                  </td>
+                  <td class="py-3 px-2 text-right font-mono tabular-nums" style="color:var(--ink)">${opt.perSeatMoUsd.toFixed(2)}</td>
+                  <td class="py-3 px-2 text-right font-mono font-extrabold tabular-nums" style="color:var(--ink)">{fmt(opt.annualCostUsd)}/yr</td>
+                  <td class="py-3 px-2 text-right font-mono font-bold tabular-nums">
+                    {opt.annualSavingsUsd >= 0 ? (
+                      <span style="color:var(--savings-deep)">Save {fmt(opt.annualSavingsUsd)}/yr<span class="block text-[10px]">3-Yr: {fmt(opt.threeYearSavingsUsd)}</span></span>
+                    ) : (
+                      <span style="color:var(--trap-amber)">+{fmt(Math.abs(opt.annualSavingsUsd))}/yr</span>
+                    )}
+                  </td>
+                  <td class="py-3 pl-2 pr-3 text-right whitespace-nowrap">
+                    <a
+                      href={`/api/go?p=${opt.affiliateSlug}`}
+                      target="_blank"
+                      rel="sponsored nofollow noopener"
+                      class={isBest ? 'ui-btn-savings inline-block px-2.5 py-1.5 text-xs font-bold' : 'ui-btn-primary inline-block px-2.5 py-1.5 text-xs font-semibold'}
+                    >
+                      {opt.ctaLabel}
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button type="button" id="pdf-copy-btn" class="rounded border px-3 py-1.5 text-xs font-semibold cursor-pointer" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+          Copy Bundle Savings (Markdown)
+        </button>
+        <span class="text-xs font-mono" style="color:var(--muted)" id="pdf-copy-status">
+          Annual list pricing verified Dec 2026.
+        </span>
+      </div>
+    </section>
+
+    <MicroFeedbackBar context="pdf-editor-vs-esign-bundle" />
+  </div>
+
+  <ToolLandingGuide
+    toolName="PDF Editor vs. eSign Bundle Calculator"
+    authorSlug="claire-mercer"
+    reviewerSlug="david-alvarez"
+    lastTested="2026-12-24"
+    headings={{
+      directAnswer: 'PDF + eSign Stack Consolidation Summary',
+      howToUse: 'Auditing Duplicate PDF & eSign Subscriptions',
+      workedExample: 'Worked Example: 5 Seats on Acrobat Pro + DocuSign Standard',
+      formula: 'Split-Stack vs. All-in-One Annual Cost Formula',
+      limitations: 'When You Still Need Desktop Adobe Acrobat Pro',
+      privacy: 'Browser-Local Stack Consolidation Privacy',
+      changelog: 'Bundle Rate Verification History',
+      faq: 'PDF Editor + eSign Bundle Questions',
+    }}
+    answerSummary="A 5-seat team paying for Adobe Acrobat Pro ($1,199/yr) plus DocuSign Standard ($1,500/yr base + $1,650 overages at 800 envelopes/yr) spends $4,349/year. Consolidating into DocHub Pro ($480/yr) saves $3,869/year ($11,607 over 3 years), while pdfFiller Plus ($720/yr) saves $3,629/year."
+    workedExample={{
+      scenario: '5-person small business editing client PDFs, redacting clauses, and sending 800 agreements/yr.',
+      inputs: [
+        { label: 'Standalone PDF Tool', value: 'Adobe Acrobat Pro ($19.99/user/mo × 5 = $1,199/yr)' },
+        { label: 'Standalone eSign Tool', value: 'DocuSign Standard ($25/user/mo × 5 = $1,500/yr)' },
+        { label: 'Overage Exposure (300 env)', value: '$1,650/yr (at $5.50/env)' },
+      ],
+      outputs: [
+        { label: 'Split Stack Annual Total', value: '$4,349/yr ($72.48/seat/mo effective)' },
+        { label: 'DocHub Pro Bundle', value: '$480/yr (Save $3,869/yr · $11,607/3yr)' },
+        { label: 'pdfFiller Plus Bundle', value: '$720/yr (Save $3,629/yr · $10,887/3yr)' },
+      ],
+    }}
+    methodology={{
+      summary: 'Sums standalone PDF licenses, standalone eSign base seats, and pooled DocuSign overages above 100 envelopes/seat/yr, then subtracts all-in-one bundle annual totals.',
+      formula: 'SplitStack = (Seats × PDF_Mo × 12) + (Seats × eSign_Mo × 12) + (PooledExcess × $5.50)\nBundleSavings = SplitStack - AllInOneAnnual',
+      sources: [
+        { label: 'ESignCost 14-Plan Verified Pricing Table', url: 'https://esigncost.com/chart/' },
+      ],
+    }}
+    limitations={[
+      'Keep at least 1 Adobe Acrobat Pro desktop seat if your legal department runs CMYK print preflight, complex Bates numbering across 500-page litigation bundles, or PDF/A archival validation.',
+      'Browser PDF editors handle 95% of SMB contract edits (text fixes, page reordering, redaction, fillable fields) without local desktop installs.',
+    ]}
+    concept={{
+      heading: 'Eliminating the Two-Vendor Tax on Contract Teams',
+      paragraphs: [
+        'Many SMBs buy Adobe Acrobat Pro for PDF markup and DocuSign solely for signature collection — paying $45 to $60 per seat every month before a single overage fee hits. Because neither vendor discounts the other, headcount growth multiplies both invoices simultaneously.',
+        'Switching routine contract editors to DocHub Pro ($8/user/mo) or pdfFiller Plus ($12/user/mo) collapses both workflows into one browser login while retaining timestamped ESIGN/UETA audit trails.',
+      ],
+    }}
+    faqs={[
+      {
+        question: 'Can DocHub Pro edit existing PDF text or only add annotations?',
+        answer: 'DocHub Pro includes full browser PDF editing (whiteout/text replacement, page merge/split, form fields, Google Drive sync) plus unlimited fair-use eSignature requests.',
+      },
+      {
+        question: 'When should a team pick pdfFiller Plus over DocHub Pro?',
+        answer: 'Choose pdfFiller Plus ($12/user/mo annual) if you frequently convert static legal forms into reusable fillable intake links, collect signer attachments, or want access to the USLegal forms library on Premium.',
+      },
+    ]}
+  />
+
+  <TopicClusterLinks
+    heading="Related ESignCost Calculators & Guides"
+    pillar={{ title: '5-Provider eSignature Overage Diff Workbench', href: '/' }}
+    relatedTools={[
+      { title: '14-Plan eSignature Pricing Chart', href: '/chart/', desc: 'Filter plans that bundle native PDF editing.' },
+      { title: 'DocuSign Envelope Overage Estimator', href: '/envelope-overage-calculator/', desc: 'Quantify DocuSign overages separately.' },
+    ]}
+    relatedGuides={[
+      { title: 'DocHub vs. pdfFiller for Small Business Contracts', href: '/guides/dochub-vs-pdffiller-for-small-business-contracts/', desc: 'Feature-by-feature comparison of both PDF+eSign bundles.' },
+      { title: 'Best DocuSign Alternatives for Real Estate Teams', href: '/guides/best-docusign-alternatives-for-real-estate-teams/', desc: 'How brokerages replace Acrobat + DocuSign.' },
+    ]}
+  />
+</BaseLayout>
+
+<script>
+  import { calculatePdfBundleSavings, type PdfBundleInput } from '../lib/esign-engine';
+  import { copySpecMarkdown } from '../lib/tool-ux';
+
+  const fmt = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+  const $ = (id: string) => document.getElementById(id);
+
+  const curPdf = $('pdf-cur-pdf') as HTMLSelectElement | null;
+  const curEsign = $('pdf-cur-esign') as HTMLSelectElement | null;
+  const seatsEl = $('pdf-seats') as HTMLInputElement | null;
+  const envEl = $('pdf-env') as HTMLInputElement | null;
+  const tbody = $('pdf-tbody');
+
+  let latest = calculatePdfBundleSavings({
+    seats: 5,
+    annualEnvelopes: 800,
+    currentPdfTool: 'acrobat-pro',
+    currentEsignTool: 'docusign-standard',
+  });
+
+  function render() {
+    latest = calculatePdfBundleSavings({
+      seats: Number(seatsEl?.value || 5),
+      annualEnvelopes: Number(envEl?.value || 800),
+      currentPdfTool: (curPdf?.value || 'acrobat-pro') as PdfBundleInput['currentPdfTool'],
+      currentEsignTool: (curEsign?.value || 'docusign-standard') as PdfBundleInput['currentEsignTool'],
+    });
+
+    if ($('pdf-seats-lbl')) $('pdf-seats-lbl')!.textContent = String(latest.seats);
+    if ($('pdf-env-lbl')) $('pdf-env-lbl')!.textContent = latest.annualEnvelopes.toLocaleString('en-US');
+    if ($('pdf-stack-detail')) {
+      $('pdf-stack-detail')!.textContent = `PDF Editor ${fmt(latest.currentPdfAnnualUsd)} + eSign Base ${fmt(latest.currentEsignBaseAnnualUsd)} + Overage ${fmt(latest.currentEsignOverageAnnualUsd)}`;
+    }
+    if ($('pdf-stack-total')) $('pdf-stack-total')!.textContent = `${fmt(latest.currentStackTotalAnnualUsd)}/yr`;
+
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    for (const opt of latest.options) {
+      const isBest = opt.id === latest.bestOption.id;
+      const tr = document.createElement('tr');
+      if (isBest) tr.className = 'matrix-row-best';
+
+      const td1 = document.createElement('td');
+      td1.className = 'py-3 pl-3 pr-2';
+      td1.innerHTML = `<div class="font-display font-bold" style="color:var(--ink)">${opt.label}</div><div class="text-[11px] mt-0.5" style="color:var(--muted)">${opt.tradeOff}</div>`;
+
+      const td2 = document.createElement('td');
+      td2.className = 'py-3 px-2 text-right font-mono tabular-nums';
+      td2.style.color = 'var(--ink)';
+      td2.textContent = `$${opt.perSeatMoUsd.toFixed(2)}`;
+
+      const td3 = document.createElement('td');
+      td3.className = 'py-3 px-2 text-right font-mono font-extrabold tabular-nums';
+      td3.style.color = 'var(--ink)';
+      td3.textContent = `${fmt(opt.annualCostUsd)}/yr`;
+
+      const td4 = document.createElement('td');
+      td4.className = 'py-3 px-2 text-right font-mono font-bold tabular-nums';
+      td4.innerHTML =
+        opt.annualSavingsUsd >= 0
+          ? `<span style="color:var(--savings-deep)">Save ${fmt(opt.annualSavingsUsd)}/yr<span class="block text-[10px]">3-Yr: ${fmt(opt.threeYearSavingsUsd)}</span></span>`
+          : `<span style="color:var(--trap-amber)">+${fmt(Math.abs(opt.annualSavingsUsd))}/yr</span>`;
+
+      const td5 = document.createElement('td');
+      td5.className = 'py-3 pl-2 pr-3 text-right whitespace-nowrap';
+      const a = document.createElement('a');
+      a.setAttribute('href', `/api/go?p=${encodeURIComponent(opt.affiliateSlug)}`);
+      a.target = '_blank';
+      a.rel = 'sponsored nofollow noopener';
+      a.textContent = opt.ctaLabel;
+      a.className = isBest
+        ? 'ui-btn-savings inline-block px-2.5 py-1.5 text-xs font-bold'
+        : 'ui-btn-primary inline-block px-2.5 py-1.5 text-xs font-semibold';
+      td5.appendChild(a);
+
+      tr.append(td1, td2, td3, td4, td5);
+      tbody.appendChild(tr);
+    }
+  }
+
+  [curPdf, curEsign, seatsEl, envEl].forEach((el) => {
+    el?.addEventListener('input', render);
+    el?.addEventListener('change', render);
+  });
+
+  $('pdf-copy-btn')?.addEventListener('click', async () => {
+    const rows: Array<[string, string]> = [
+      ['Current Split Stack', `${fmt(latest.currentStackTotalAnnualUsd)}/yr`],
+      ...latest.options.map((o): [string, string] => [
+        o.label,
+        `${fmt(o.annualCostUsd)}/yr (${o.annualSavingsUsd >= 0 ? `Save ${fmt(o.annualSavingsUsd)}/yr` : `+${fmt(Math.abs(o.annualSavingsUsd))}/yr`})`,
+      ]),
+    ];
+    const ok = await copySpecMarkdown(
+      `PDF Editor + eSign Stack Consolidation (${latest.seats} Seats, ${latest.annualEnvelopes} Envelopes/yr)`,
+      rows,
+      window.location.href
+    );
+    if ($('pdf-copy-status') && ok) $('pdf-copy-status')!.textContent = 'Copied Markdown consolidation table.';
+  });
+
+  render();
+</script>

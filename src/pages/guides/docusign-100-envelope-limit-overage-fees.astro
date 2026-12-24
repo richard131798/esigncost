@@ -1,0 +1,168 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+import { SITE } from '../../config/site';
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What happens when I pass 100 envelopes on DocuSign Standard?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'DocuSign Standard caps web accounts at 100 envelopes per user per year. Passing 100 envelopes triggers overage invoices ($4.50 to $7.00 per excess envelope) or a mid-term account review pushing you into prepaid envelope packs or an enterprise annual tier.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Do unused DocuSign envelopes roll over into the next billing year?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. Standard and Business Pro annual allowances reset at each contract anniversary. Unused envelopes expire at renewal, while overage envelopes in peak quarters still bill extra.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'How much can a 5-seat team sending 900 envelopes save by leaving DocuSign?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'At 5 seats and 900 envelopes/yr, DocuSign Standard totals $3,700/yr ($1,500 base seats + $2,200 overages at $5.50/env). Moving to signNow Business totals $1,080/yr (saving $2,620/yr), and DocHub Pro totals $480/yr (saving $3,220/yr).',
+      },
+    },
+  ],
+};
+---
+
+<GuideArticleLayout
+  title="DocuSign 100-Envelope Limit & Overage Fees (2026)"
+  description="Understand DocuSign's 100-envelope per-seat cap, $4.50-$7.00 overage penalties, sender-skew traps, and exact annual savings with signNow."
+  eyebrow="DocuSign Overage Audit"
+  answerHeading="ESignCost 100-Envelope Cap Verdict"
+  answerFirst="DocuSign Standard ($25/user/mo annual) and Business Pro ($40/user/mo annual) both cap web licenses at 100 envelopes per user per year. Excess envelopes typically cost $4.50 to $7.00 each, turning a $1,500/year 5-seat account into a $3,700/year renewal once volume reaches 900 envelopes. Migrate heavy senders to signNow Business ($8/seat/mo) or DocHub Pro ($8/seat/mo) at least 30 days before auto-renewal."
+  authorSlug="claire-mercer"
+  reviewerSlug="david-alvarez"
+  citations={[
+    'https://www.docusign.com/products-and-pricing',
+    `${SITE.url}/envelope-overage-calculator/`,
+    `${SITE.url}/chart/`,
+  ]}
+  jsonLd={[faqLd]}
+  relatedTools={[
+    {
+      title: 'DocuSign Envelope Overage Penalty Estimator',
+      href: '/envelope-overage-calculator/',
+      desc: 'Toggle pooled vs non-pooled enforcement and slide overage rates from $4.50 to $7.00.',
+    },
+    {
+      title: '5-Provider eSignature Overage Diff Workbench',
+      href: '/',
+      desc: 'Compare DocuSign directly against signNow, airSlate, DocHub, and pdfFiller.',
+    },
+  ]}
+  relatedGuides={[
+    {
+      title: 'DocuSign vs. signNow: 3-Year Team Cost Audit',
+      href: '/guides/docusign-vs-signnow-3-year-team-cost/',
+      desc: 'Full 3-year total cost math including 7% DocuSign annual uplifts.',
+    },
+    {
+      title: 'eSignature Per-Seat vs. Per-Envelope Pricing Guide',
+      href: '/guides/esignature-per-seat-vs-per-envelope-pricing/',
+      desc: 'Break-even thresholds across seat-based and flat team bundles.',
+    },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">How DocuSign Enforces the 100-Envelope Annual Ceiling</h2>
+    <p>
+      Many small and mid-sized buyers assume that upgrading from DocuSign Personal ($10/month, hard 5 envelopes/month cap) to DocuSign Standard ($25/user/month annual) or Business Pro ($40/user/month annual) unlocks unlimited sending. In reality, both web tiers cap usage at <strong>100 envelopes per licensed user per year</strong> (or roughly 8.3 envelopes per seat per month).
+    </p>
+    <p>
+      Every sent signature packet counts as one envelope regardless of how many PDFs sit inside it. That means sending three separate single-page forms (an NDA, a W-9, and a contractor agreement) consumes three envelopes instead of one. Worse, on standard web accounts without an enterprise pooling addendum, unused envelopes sitting on an executive’s seat do not automatically rescue a transaction coordinator who sends 350 envelopes alone.
+    </p>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Real 2026 DocuSign Overage Exposure Table (1 to 12 Seats)</h2>
+    <p>
+      The table below uses our verified <a href="/envelope-overage-calculator/" class="underline font-semibold" style="color:var(--accent)">Envelope Overage Estimator</a> math at the $5.50/envelope midpoint (spanning reported $4.50–$7.00 overage schedules) on annual billing:
+    </p>
+    <div class="overflow-x-auto rounded-lg border" style="border-color:var(--border);background:var(--surface)">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead>
+          <tr class="border-b font-mono uppercase text-[11px]" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+            <th class="py-2.5 px-3">Scenario</th>
+            <th class="py-2.5 px-3 text-right">Base Seats</th>
+            <th class="py-2.5 px-3 text-right">Excess Env</th>
+            <th class="py-2.5 px-3 text-right">Overage ($5.50)</th>
+            <th class="py-2.5 px-3 text-right">DocuSign Total</th>
+            <th class="py-2.5 px-3 text-right">signNow Total</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y font-mono tabular-nums" style="border-color:var(--border-subtle);color:var(--ink)">
+          <tr>
+            <td class="py-2.5 px-3 font-sans font-semibold">1 Seat · 150 env/yr</td>
+            <td class="py-2.5 px-3 text-right">$300</td>
+            <td class="py-2.5 px-3 text-right">50</td>
+            <td class="py-2.5 px-3 text-right" style="color:var(--trap)">+$275</td>
+            <td class="py-2.5 px-3 text-right font-bold">$575</td>
+            <td class="py-2.5 px-3 text-right font-bold" style="color:var(--savings-deep)">$171</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-sans font-semibold">5 Seats · 400 env (50% skew)</td>
+            <td class="py-2.5 px-3 text-right">$1,500</td>
+            <td class="py-2.5 px-3 text-right">100*</td>
+            <td class="py-2.5 px-3 text-right" style="color:var(--trap)">+$550</td>
+            <td class="py-2.5 px-3 text-right font-bold">$2,050</td>
+            <td class="py-2.5 px-3 text-right font-bold" style="color:var(--savings-deep)">$480</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-sans font-semibold">5 Seats · 900 env (45% skew)</td>
+            <td class="py-2.5 px-3 text-right">$1,500</td>
+            <td class="py-2.5 px-3 text-right">400</td>
+            <td class="py-2.5 px-3 text-right" style="color:var(--trap)">+$2,200</td>
+            <td class="py-2.5 px-3 text-right font-bold">$3,700</td>
+            <td class="py-2.5 px-3 text-right font-bold" style="color:var(--savings-deep)">$1,080</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-sans font-semibold">12 Seats · 2,400 env (Biz Pro)</td>
+            <td class="py-2.5 px-3 text-right">$5,760</td>
+            <td class="py-2.5 px-3 text-right">1,200</td>
+            <td class="py-2.5 px-3 text-right" style="color:var(--trap)">+$6,600</td>
+            <td class="py-2.5 px-3 text-right font-bold">$12,360</td>
+            <td class="py-2.5 px-3 text-right font-bold" style="color:var(--savings-deep)">$3,960</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs" style="color:var(--muted)">*Non-pooled web-plan skew exposure when one power user sends 200 envelopes on a 5-seat account.</p>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Four Concrete Ways to Cut DocuSign Overage Exposure Before Renewal</h2>
+    <ul class="list-disc pl-5 space-y-2">
+      <li><strong>Bundle multi-form packets into a single envelope:</strong> Combine your onboarding offer letter, handbook acknowledgment, and NDA into one envelope with sequential routing. Cutting three envelopes down to one instantly saves $11.00–$14.00 per new hire once you pass the 100-envelope ceiling.</li>
+      <li><strong>Audit your top-sender concentration 60 days early:</strong> Export your last 12 months of sent envelopes by user email. Run that percentage through our <a href="/envelope-overage-calculator/" class="underline font-semibold" style="color:var(--accent)">Overage Estimator</a> before DocuSign’s 30-day auto-renewal notice deadline passes.</li>
+      <li><strong>Move high-volume templates to signNow or DocHub Pro:</strong> Teams replacing DocuSign Standard with <a href="/api/go?p=signnow-business" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">signNow Business ($8/user/mo)</a> cut base seat costs by 68% and drop extra-invite costs to ~$1.50/invite. Solo senders who also edit PDFs save even more with <a href="/api/go?p=dochub-pro" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">DocHub Pro ($8/user/mo)</a>.</li>
+      <li><strong>Keep one legacy DocuSign seat only if counterparties mandate it:</strong> If a single bank or title company insists on a DocuSign Certificate of Completion, downgrade to 1 seat ($300/yr) and shift the remaining 80% of client contracts to a lower-cost platform.</li>
+    </ul>
+    <pre class="overflow-x-auto rounded-lg border p-3 font-mono text-xs" style="background:var(--surface);border-color:var(--border);color:var(--ink)">Formula: Annual_Overage_Risk = max(0, TopUserEnvelopes - 100) × $5.50 + max(0, RestEnvelopes - (Seats - 1) × 100) × $5.50</pre>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">DocuSign 100-Envelope Cap Questions</h2>
+    <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+      <summary class="cursor-pointer font-semibold" style="color:var(--ink)">What happens when I pass 100 envelopes on DocuSign Standard?</summary>
+      <p class="mt-2">Passing 100 envelopes per user per year triggers overage invoices ($4.50 to $7.00 per excess envelope) or an account-executive outreach requiring a prepaid envelope pack or higher annual contract.</p>
+    </details>
+    <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+      <summary class="cursor-pointer font-semibold" style="color:var(--ink)">Do unused DocuSign envelopes roll over into the next billing year?</summary>
+      <p class="mt-2">No. Unused envelope allowances expire at the end of your 12-month billing cycle and do not credit against peak-quarter overages in the following year.</p>
+    </details>
+    <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+      <summary class="cursor-pointer font-semibold" style="color:var(--ink)">How much can a 5-seat team sending 900 envelopes save by leaving DocuSign?</summary>
+      <p class="mt-2">Switching a 5-seat, 900-envelope/yr team from DocuSign Standard ($3,700/yr) to signNow Business ($1,080/yr) saves $2,620 in Year 1 and over $8,300 across 3 years.</p>
+    </details>
+  </section>
+</GuideArticleLayout>

@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const effectiveDate = String((SITE as any).lastUpdated || `${SITE.year}-12-24`);
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Terms of Service', item: `${SITE.url}/terms/` },
+  ],
+};
+---
+<BaseLayout
+  title={`Terms of Service | ${SITE.name}`}
+  description={`Terms of Service for ${SITE.name}: free browser-local eSignature cost calculators, referral partner disclosure, and procurement disclaimers.`}
+  jsonLd={[breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--body)">
+    <header class="border-b pb-6 space-y-2" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--accent)">ESignCost Legal &amp; Commercial Terms</p>
+      <h1 class="font-display text-3xl font-extrabold tracking-tight" style="color:var(--ink)">ESignCost Terms of Service</h1>
+      <p class="text-xs" style="color:var(--muted)">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">1. Acceptance of ESignCost Terms</h2>
+      <p>
+        By accessing or using {SITE.name} (<strong style="color:var(--ink)">{SITE.domain}</strong>), you agree to these Terms of Service alongside our{' '}
+        <a href="/privacy/" class="font-semibold underline" style="color:var(--accent)">Privacy Policy</a> and{' '}
+        <a href="/data-handling/" class="font-semibold underline" style="color:var(--accent)">Data Handling Policy</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">2. Free Browser-Local Calculator License</h2>
+      <p>
+        {SITE.name} provides <strong style="color:var(--ink)">100% free, browser-local eSignature pricing calculators, 14-plan datasets, and procurement guides</strong> with zero account signup and zero payment collection. You may copy, print, or export Markdown and PNG cost summaries for internal budgeting, vendor negotiations, or educational sharing. Mass scraping or cloning our compiled dataset or source layout as a competing commercial directory is prohibited without written consent.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">3. Reader-Supported SaaS Referral Disclosure</h2>
+      <p>
+        {SITE.name} charges nothing for access. To fund hosting and quarterly vendor pricing audits, outbound links to software providers routed via <code class="font-mono">/api/go</code> with <code class="font-mono">rel="sponsored nofollow noopener"</code> (including signNow, airSlate WorkFlow, DocHub, and pdfFiller) may earn a referral commission when you start a paid plan. Referral partnerships never alter calculator math, overage triggers, or documented trade-offs, as governed by our{' '}
+        <a href="/editorial-policy/" class="font-semibold underline" style="color:var(--accent)">Editorial Policy</a>.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">4. Third-Party eSignature Vendors &amp; Subscriptions</h2>
+      <p>
+        {SITE.name} does not sell eSignature subscriptions directly or process vendor billing. Any software subscription, SLA, HIPAA Business Associate Agreement (BAA), or cancellation notice is governed solely by your agreement with the chosen vendor.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">5. Procurement Estimation Disclaimer &amp; Liability Cap</h2>
+      <p>
+        <strong style="color:var(--ink)">Not Legal or Financial Advice:</strong> All seat prices, envelope caps, overage rates ($4.50–$7.00/envelope), and 3-year projections on {SITE.name} are deterministic estimates based on published rate cards for planning purposes only. Always confirm final pricing, pooling terms, and legal compliance (ESIGN, UETA, eIDAS, HIPAA) directly on the vendor&apos;s order form before signing.
+      </p>
+      <p>
+        To the maximum extent permitted by law, {SITE.name} is provided <strong style="color:var(--ink)">&quot;AS IS&quot;</strong> without warranty of any kind, and aggregate liability for any claim arising from use of this free utility shall not exceed $10.00 USD.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">6. ESignCost Legal Notices &amp; Contact</h2>
+      <p>
+        For legal notices or pricing corrections, email{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--accent)">{SITE.email}</a> or visit our{' '}
+        <a href="/contact/" class="font-semibold underline" style="color:var(--accent)">Contact page</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

@@ -1,0 +1,154 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+import { SITE } from '../../config/site';
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'Why do real estate teams hit DocuSign overage fees faster than other SMBs?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A single residential closing routinely generates 12 to 18 separate envelopes (buyer rep agreement, offer, counteroffers, inspection addenda, seller disclosures, HOA riders). One transaction coordinator managing 30 closings sends 360 to 540 envelopes alone — exceeding DocuSign’s 100-envelope per-seat cap by 3x to 5x.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Which DocuSign alternative is best for solo real estate agents editing state PDF forms?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Solo agents who frequently edit or annotate state disclosure PDFs before sending save the most with DocHub Pro ($8/user/mo annual = $96/yr) or pdfFiller Plus ($12/user/mo annual = $144/yr), eliminating both Adobe Acrobat Pro ($240/yr) and DocuSign overages.',
+      },
+    },
+  ],
+};
+---
+
+<GuideArticleLayout
+  title="Best DocuSign Alternatives for Real Estate Teams (2026)"
+  description="Compare signNow, DocHub Pro, pdfFiller, and airSlate for real estate brokerages sending 150 to 2,500 disclosures and addenda per year."
+  eyebrow="Real Estate Brokerage Guide"
+  answerHeading="Real Estate Brokerage eSignature Verdict"
+  answerFirst="For a 5-seat real estate team sending 900 listing agreements and addenda per year, DocuSign Standard costs $3,700/year after 400 excess-envelope penalties. Switching to signNow Business cuts Year-1 spend to $1,080/year (saving $2,620/yr), while teams that also edit PDF disclosures in-browser pay $480/year on DocHub Pro or $720/year on pdfFiller Plus."
+  authorSlug="claire-mercer"
+  reviewerSlug="david-alvarez"
+  citations={[
+    'https://www.docusign.com/products-and-pricing',
+    `${SITE.url}/`,
+    `${SITE.url}/pdf-editor-vs-esign-bundle/`,
+  ]}
+  jsonLd={[faqLd]}
+  relatedTools={[
+    {
+      title: '5-Provider Overage Diff Workbench (5-Seat RE Preset)',
+      href: '/',
+      desc: 'Click the built-in 5-Seat Real Estate Team preset to compare live totals.',
+    },
+    {
+      title: 'PDF Editor vs. eSign Bundle Calculator',
+      href: '/pdf-editor-vs-esign-bundle/',
+      desc: 'Calculate savings from replacing Acrobat Pro + DocuSign.',
+    },
+  ]}
+  relatedGuides={[
+    {
+      title: 'DocHub vs. pdfFiller for Small Business Contracts',
+      href: '/guides/dochub-vs-pdffiller-for-small-business-contracts/',
+      desc: 'Compare browser PDF markup and fillable intake packets.',
+    },
+    {
+      title: 'DocuSign vs. signNow: 3-Year Team Cost Audit',
+      href: '/guides/docusign-vs-signnow-3-year-team-cost/',
+      desc: 'Multi-year team savings including renewal uplifts.',
+    },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Why Real Estate Transaction Coordinators Trigger the 100-Envelope Trap</h2>
+    <p>
+      Real estate brokerages have one of the sharpest sender-concentration curves in small business. A 5-person team typically consists of four field agents and one transaction coordinator (TC). Each closed residential deal averages 12 to 18 separate signature packets: buyer representation agreements, earnest money receipts, counteroffers, inspection responses, lead-paint disclosures, and closing amendments.
+    </p>
+    <p>
+      Even if the brokerage closes just 55 transactions per year (roughly 900 total envelopes), the TC commonly sends 45% to 60% of them (405 to 540 envelopes). On DocuSign Standard ($25/user/month annual), that single seat breaches the 100-envelope allowance within 90 days, creating $1,800 to $2,800 in annual overage exposure unless the team migrates or upgrades.
+    </p>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">4 Real Estate eSignature Stacks Compared Side-by-Side (5 Seats, 900 Envelopes/yr)</h2>
+    <div class="overflow-x-auto rounded-lg border" style="border-color:var(--border);background:var(--surface)">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead>
+          <tr class="border-b font-mono uppercase text-[11px]" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+            <th class="py-2.5 px-3">Platform</th>
+            <th class="py-2.5 px-3 text-right">Year-1 Total</th>
+            <th class="py-2.5 px-3 text-right">Save vs DocuSign</th>
+            <th class="py-2.5 px-3">Best Real Estate Fit</th>
+            <th class="py-2.5 px-3">Honest Limitation</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color:var(--border-subtle);color:var(--ink)">
+          <tr class="matrix-row-trap">
+            <td class="py-2.5 px-3 font-bold">DocuSign Standard</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold">$3,700</td>
+            <td class="py-2.5 px-3 text-right font-mono" style="color:var(--trap)">Baseline</td>
+            <td class="py-2.5 px-3">Brokerages locked into MLS ZipForm/DocuSign bundles</td>
+            <td class="py-2.5 px-3">$2,200 overages + no built-in PDF editor</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-bold"><a href="/api/go?p=signnow-business" target="_blank" rel="sponsored nofollow noopener" class="underline" style="color:var(--accent)">signNow Business</a></td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold">$1,080</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold" style="color:var(--savings-deep)">$2,620/yr</td>
+            <td class="py-2.5 px-3">Multi-agent teams with shared listing/offer templates</td>
+            <td class="py-2.5 px-3">No native PDF text editor; plain UI</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-bold"><a href="/api/go?p=dochub-pro" target="_blank" rel="sponsored nofollow noopener" class="underline" style="color:var(--accent)">DocHub Pro</a></td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold">$480</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold" style="color:var(--savings-deep)">$3,220/yr</td>
+            <td class="py-2.5 px-3">Solo agents &amp; Google Drive teams editing disclosures</td>
+            <td class="py-2.5 px-3">No CRM bots or complex approval chains</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-bold"><a href="/api/go?p=pdffiller-plus" target="_blank" rel="sponsored nofollow noopener" class="underline" style="color:var(--accent)">pdfFiller Plus</a></td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold">$720</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold" style="color:var(--savings-deep)">$2,980/yr</td>
+            <td class="py-2.5 px-3">Teams converting static county PDFs into fillable links</td>
+            <td class="py-2.5 px-3">Requires annual billing to get $12/seat rate</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-bold"><a href="/api/go?p=airslate-workflow" target="_blank" rel="sponsored nofollow noopener" class="underline" style="color:var(--accent)">airSlate WorkFlow</a></td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold">$4,788</td>
+            <td class="py-2.5 px-3 text-right font-mono" style="color:var(--trap-amber)">+$1,088/yr*</td>
+            <td class="py-2.5 px-3">15–25+ seat brokerages automating CRM closing packets</td>
+            <td class="py-2.5 px-3">*Overkill for 5 seats; wins above ~12 seats</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Choosing the Right Brokerage Stack by Headcount</h2>
+    <ul class="list-disc pl-5 space-y-2">
+      <li><strong>1 to 3 agents (150–400 envelopes/yr):</strong> Pick <a href="/api/go?p=dochub-pro" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">DocHub Pro ($8/user/mo)</a> if you live in Gmail/Google Drive and edit counteroffer PDFs on the fly, or <a href="/api/go?p=pdffiller-plus" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">pdfFiller Plus ($12/user/mo)</a> if you build reusable buyer/tenant intake packets.</li>
+      <li><strong>4 to 12 agents + dedicated TC (600–2,400 envelopes/yr):</strong> Deploy <a href="/api/go?p=signnow-business" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">signNow Business ($8/user/mo)</a> or Business Premium ($15/user/mo) for shared brokerage template folders, custom logo branding, and mobile signing links.</li>
+      <li><strong>15 to 30+ seat brokerage with CRM automation:</strong> Evaluate <a href="/api/go?p=airslate-workflow" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">airSlate WorkFlow Growth</a> once per-seat fees plus Acrobat licenses exceed $400/month combined.</li>
+    </ul>
+    <pre class="overflow-x-auto rounded-lg border p-3 font-mono text-xs" style="background:var(--surface);border-color:var(--border);color:var(--ink)">Brokerage Rule of Thumb: Annual Envelopes ≈ Closed Transactions × 15
+Example: 60 closings/yr × 15 = 900 envelopes/yr (breaches DocuSign cap for teams under 9 seats)</pre>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Real Estate eSignature Migration Questions</h2>
+    <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+      <summary class="cursor-pointer font-semibold" style="color:var(--ink)">Why do real estate teams hit DocuSign overage fees faster than other SMBs?</summary>
+      <p class="mt-2">Each closing generates 12 to 18 separate signature packets, and one transaction coordinator typically sends 45%–60% of brokerage volume, crossing DocuSign’s 100-envelope per-seat cap in the first quarter.</p>
+    </details>
+    <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+      <summary class="cursor-pointer font-semibold" style="color:var(--ink)">Which DocuSign alternative is best for solo real estate agents editing state PDF forms?</summary>
+      <p class="mt-2">DocHub Pro ($96/yr) and pdfFiller Plus ($144/yr) bundle browser PDF editing with fair-use eSignature requests, replacing both Acrobat Pro and DocuSign for under $15/month.</p>
+    </details>
+  </section>
+</GuideArticleLayout>

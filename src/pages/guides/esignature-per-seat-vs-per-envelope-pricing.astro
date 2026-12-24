@@ -1,0 +1,140 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+import { SITE } from '../../config/site';
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'When is per-envelope pricing cheaper than per-seat eSignature licensing?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Per-envelope or Site License pricing (such as signNow Site License at ~$1.50/invite) beats per-seat plans whenever a large organization (30 to 200 occasional employees) sends low total volume — for example, 50 staff sending 400 combined contracts/year costs $600/yr on per-envelope billing vs $4,800 to $15,000/yr on per-seat licenses.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'When does a flat team bundle like airSlate WorkFlow beat per-seat plans?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'A flat team bundle ($399/month annual = $4,788/year for up to 20 seats and 6,000 automated workflow runs) beats DocuSign Business Pro ($40/seat/mo) starting at 10 seats, and beats Acrobat Pro + signNow Premium stacks starting around 12–14 seats.',
+      },
+    },
+  ],
+};
+---
+
+<GuideArticleLayout
+  title="eSignature Per-Seat vs. Per-Envelope Pricing Guide (2026)"
+  description="Exact break-even formulas showing when per-seat plans, per-envelope packs, or flat team bundles minimize 3-year eSignature spend."
+  eyebrow="SaaS Pricing Model Audit"
+  answerHeading="Per-Seat vs. Per-Envelope Break-Even Verdict"
+  answerFirst="Pick per-seat unlimited/low-overage plans (signNow Business at $8/seat or DocHub Pro at $8/seat) when fewer than 15 users send 200 to 2,500 envelopes/year. Pick per-envelope billing (~$1.50/invite) when 30+ occasional staff send under 20 documents each. Pick a flat team bundle (airSlate WorkFlow at $399/mo for 20 seats) once 10–25 active users need PDF editing plus CRM workflow bots."
+  authorSlug="claire-mercer"
+  reviewerSlug="david-alvarez"
+  citations={[
+    `${SITE.url}/`,
+    `${SITE.url}/envelope-overage-calculator/`,
+    `${SITE.url}/chart/`,
+  ]}
+  jsonLd={[faqLd]}
+  relatedTools={[
+    {
+      title: '5-Provider eSignature Overage Diff Workbench',
+      href: '/',
+      desc: 'Compare per-seat, capped-seat, and flat team bundle curves live.',
+    },
+    {
+      title: 'Embedded eSignature API Cost Calculator',
+      href: '/esignature-api-cost-calculator/',
+      desc: 'Compare pure envelope-based API tiers for software products.',
+    },
+  ]}
+  relatedGuides={[
+    {
+      title: 'DocuSign 100-Envelope Limit & Overage Fees',
+      href: '/guides/docusign-100-envelope-limit-overage-fees/',
+      desc: 'Why hybrid capped-seat plans are the most expensive model.',
+    },
+    {
+      title: 'DocuSign vs. signNow: 3-Year Team Cost Audit',
+      href: '/guides/docusign-vs-signnow-3-year-team-cost/',
+      desc: 'Multi-year seat math across 5, 12, and 25 seats.',
+    },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">The Four eSignature Billing Architectures Explained</h2>
+    <p>
+      Every eSignature vendor in 2026 prices software under one of four billing models. Picking the wrong model for your headcount-to-envelope ratio routinely doubles annual spend even when two vendors have similar headline prices:
+    </p>
+    <div class="overflow-x-auto rounded-lg border" style="border-color:var(--border);background:var(--surface)">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead>
+          <tr class="border-b font-mono uppercase text-[11px]" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+            <th class="py-2.5 px-3">Billing Model</th>
+            <th class="py-2.5 px-3">Representative Plans</th>
+            <th class="py-2.5 px-3">Best Ratio (Env / Seat / Yr)</th>
+            <th class="py-2.5 px-3">Failure Mode</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color:var(--border-subtle);color:var(--ink)">
+          <tr class="matrix-row-trap">
+            <td class="py-2.5 px-3 font-bold">Capped Per-Seat (Hybrid Trap)</td>
+            <td class="py-2.5 px-3">DocuSign Standard ($25/mo, 100 cap), Acrobat Sign ($14.99/mo, 150 cap)</td>
+            <td class="py-2.5 px-3 font-mono">40–95 env/seat</td>
+            <td class="py-2.5 px-3">$4.50–$7.00 overages punish skewed power senders</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-bold">Low-Floor Per-Seat + Cheap Top-Ups</td>
+            <td class="py-2.5 px-3"><a href="/api/go?p=signnow-business" target="_blank" rel="sponsored nofollow noopener" class="underline" style="color:var(--accent)">signNow Business ($8/mo)</a>, Business Premium ($15/mo)</td>
+            <td class="py-2.5 px-3 font-mono">80–600 env/seat</td>
+            <td class="py-2.5 px-3">Wastes seat spend if 40+ light users send &lt;5/yr</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-bold">Unlimited Fair-Use Per-Seat</td>
+            <td class="py-2.5 px-3"><a href="/api/go?p=dochub-pro" target="_blank" rel="sponsored nofollow noopener" class="underline" style="color:var(--accent)">DocHub Pro ($8/mo)</a>, <a href="/api/go?p=pdffiller-plus" target="_blank" rel="sponsored nofollow noopener" class="underline" style="color:var(--accent)">pdfFiller Plus ($12/mo)</a>, Dropbox Sign ($25/mo)</td>
+            <td class="py-2.5 px-3 font-mono">120–1,000+ env/seat</td>
+            <td class="py-2.5 px-3">No high-throughput embedded API or CRM bots</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-bold">Flat Team Automation Bundle</td>
+            <td class="py-2.5 px-3"><a href="/api/go?p=airslate-workflow" target="_blank" rel="sponsored nofollow noopener" class="underline" style="color:var(--accent)">airSlate WorkFlow Growth ($399/mo for 20 seats)</a></td>
+            <td class="py-2.5 px-3 font-mono">12–25+ seats · 2,000–6,000 env</td>
+            <td class="py-2.5 px-3">Too expensive below 8–10 active users</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Exact Break-Even Formula: Per-Seat vs. Per-Envelope</h2>
+    <p>
+      Compute your team’s average envelopes per licensed user (`E / S`) before talking to a vendor rep. Whenever `E / S` drops below 64 envelopes per seat per year (for example, 40 occasional managers sending 500 total contracts = 12.5/seat), paying $96/seat/year ($3,840 total) costs 5x more than a $1.50/invite site license ($750 total). Conversely, whenever a small 3-person ops desk sends 1,200 envelopes/year (400/seat), a $96/seat unlimited web plan ($288 total) crushes per-envelope billing ($1,800 total) by 84%.
+    </p>
+    <pre class="overflow-x-auto rounded-lg border p-3 font-mono text-xs" style="background:var(--surface);border-color:var(--border);color:var(--ink)">Break-Even Envelopes per Seat = AnnualSeatCost / PerEnvelopeRate
+Example ($96/seat/yr vs $1.50/invite): 96 / 1.50 = 64 envelopes/seat/year
+- Under 64 env/seat/yr -> Per-envelope / Site License wins
+- Over 64 env/seat/yr  -> Low-cost per-seat (signNow / DocHub) wins</pre>
+    <ul class="list-disc pl-5 space-y-1.5">
+      <li>Audit your actual sender counts in the <a href="/" class="underline font-semibold" style="color:var(--accent)">5-Provider Overage Diff Workbench</a>.</li>
+      <li>If your product triggers signatures programmatically from your backend, compare pure envelope tiers in the <a href="/esignature-api-cost-calculator/" class="underline font-semibold" style="color:var(--accent)">Embedded eSignature API Cost Calculator</a>.</li>
+      <li>Review all 14 published caps and unit rates side-by-side on the <a href="/chart/" class="underline font-semibold" style="color:var(--accent)">14-Plan Pricing &amp; Overage Chart</a>.</li>
+    </ul>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">eSignature Pricing Model Questions</h2>
+    <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+      <summary class="cursor-pointer font-semibold" style="color:var(--ink)">When is per-envelope pricing cheaper than per-seat eSignature licensing?</summary>
+      <p class="mt-2">Per-envelope billing ($1.50/invite) beats $8/mo ($96/yr) per-seat licenses whenever average volume falls below 64 envelopes per seat per year, such as 40+ occasional staff who only send 5 to 15 documents annually.</p>
+    </details>
+    <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+      <summary class="cursor-pointer font-semibold" style="color:var(--ink)">When does a flat team bundle like airSlate WorkFlow beat per-seat plans?</summary>
+      <p class="mt-2">airSlate WorkFlow Growth ($399/mo annual for up to 20 seats and 6,000 workflow runs/yr) beats DocuSign Business Pro starting at 10 seats and beats Acrobat + signNow Premium stacks above 12–14 seats.</p>
+    </details>
+  </section>
+</GuideArticleLayout>

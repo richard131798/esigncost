@@ -1,0 +1,1005 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLandingGuide from '../components/ToolLandingGuide.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import EmbedWidgetSnippets from '../components/EmbedWidgetSnippets.astro';
+import TopicClusterLinks from '../components/TopicClusterLinks.astro';
+import { SITE } from '../config/site';
+import { buildHomeJsonLd } from '../lib/home-schema';
+import { SCENARIO_PRESETS } from '../lib/plans-data';
+import { calculateOverageDiff } from '../lib/esign-engine';
+
+const initialPreset = SCENARIO_PRESETS[1]; // 5-Seat Real Estate Team · 900/yr
+const initialResult = calculateOverageDiff({
+  seats: initialPreset.seats,
+  annualEnvelopes: initialPreset.annualEnvelopes,
+  heaviestSenderSharePct: initialPreset.heaviestSenderSharePct,
+  billing: 'annual',
+  needPdfEditing: initialPreset.needPdfEditing,
+  needTemplates: initialPreset.needTemplates,
+  needWorkflow: initialPreset.needWorkflow,
+});
+
+const fmt = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` }],
+};
+
+const guideHeadings = {
+  directAnswer: 'ESignCost Envelope-Cap Audit Summary',
+  howToUse: 'Running a 5-Provider eSignature Cost Diff',
+  workedExample: 'Worked Example: 5-Seat Real Estate Team (900 Envelopes/yr)',
+  formula: 'eSignature Overage Math & Verified Pricing Sources',
+  limitations: 'ESignCost Estimator Limitations & Enterprise Contract Exceptions',
+  privacy: 'Browser-Local Execution for Team Seat & Volume Data',
+  changelog: 'ESignCost Rate-Card Verification Log',
+  faq: 'eSignature Envelope Cap & Overage Questions',
+};
+---
+
+<BaseLayout
+  title="eSignature Envelope & Seat Cost Calculator | ESignCost"
+  description="Calculate DocuSign 100-envelope cap overages ($4.50-$7.00/env) and compare live 3-year costs across signNow, airSlate, DocHub, and pdfFiller."
+  authorSlug="claire-mercer"
+  reviewerSlug="david-alvarez"
+  datePublished="2026-12-24"
+  dateModified="2026-12-24"
+  lastReviewed="2026-12-24"
+  jsonLd={[...buildHomeJsonLd(), breadcrumbLd]}
+>
+  <div class="mx-auto max-w-6xl px-3.5 sm:px-6 pt-3 pb-16 md:pb-8 space-y-3">
+    <!-- BAND 0: Compact H1 + 4 Scenario Presets + Annual/Monthly Toggle -->
+    <section class="flex flex-col gap-2" aria-label="eSignature scenario presets">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h1 class="font-display text-lg sm:text-2xl font-extrabold tracking-tight leading-tight" style="color:var(--ink)">
+            eSignature Envelope &amp; Seat Cost Calculator
+          </h1>
+        </div>
+        <!-- Annual vs Monthly Toggle -->
+        <div
+          class="inline-flex items-center rounded-md border p-0.5 font-mono text-xs shrink-0"
+          style="background:var(--surface-alt);border-color:var(--border)"
+          role="group"
+          aria-label="Billing cycle toggle"
+        >
+          <button
+            type="button"
+            data-billing="annual"
+            data-active="1"
+            class="px-2.5 py-1 rounded font-semibold cursor-pointer spring-press"
+            style="background:var(--accent);color:var(--accent-ink)"
+          >
+            Annual Billing
+          </button>
+          <button
+            type="button"
+            data-billing="monthly"
+            data-active="0"
+            class="px-2.5 py-1 rounded font-semibold cursor-pointer spring-press"
+            style="color:var(--muted)"
+          >
+            Monthly
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 One-Click Scenario Presets -->
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Quick team presets">
+        {SCENARIO_PRESETS.map((p, idx) => (
+          <button
+            type="button"
+            data-preset={p.id}
+            data-active={idx === 1 ? '1' : '0'}
+            class="preset-chip px-2.5 py-1 text-xs font-semibold cursor-pointer spring-press"
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <!-- BAND 1: Compact Horizontal Control Strip -->
+    <section
+      class="matrix-panel px-3.5 py-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center"
+      aria-label="Seat and envelope parameters"
+      data-track-sec="control-strip"
+    >
+      <div class="lg:col-span-2 flex flex-col gap-1">
+        <div class="flex items-center justify-between text-[11px] font-semibold" style="color:var(--muted)">
+          <label for="inp-seats">Team Seats</label>
+          <span class="font-mono font-bold tabular-nums" style="color:var(--ink)" id="lbl-seats">{initialPreset.seats}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input
+            id="inp-seats"
+            name="seats"
+            type="range"
+            min="1"
+            max="100"
+            value={initialPreset.seats}
+            class="w-full accent-indigo-700 cursor-pointer"
+          />
+          <input
+            id="num-seats"
+            aria-label="Team Seats number"
+            type="number"
+            min="1"
+            max="100"
+            value={initialPreset.seats}
+            class="w-14 rounded border px-1.5 py-0.5 font-mono text-xs font-bold tabular-nums text-right"
+            style="background:var(--bg);border-color:var(--border);color:var(--ink)"
+          />
+        </div>
+      </div>
+
+      <div class="lg:col-span-3 flex flex-col gap-1">
+        <div class="flex items-center justify-between text-[11px] font-semibold" style="color:var(--muted)">
+          <label for="inp-envelopes">Annual Envelopes Sent</label>
+          <span class="font-mono font-bold tabular-nums" style="color:var(--ink)" id="lbl-envelopes">{initialPreset.annualEnvelopes.toLocaleString('en-US')}/yr</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input
+            id="inp-envelopes"
+            name="annualEnvelopes"
+            type="range"
+            min="50"
+            max="15000"
+            step="50"
+            value={initialPreset.annualEnvelopes}
+            class="w-full accent-indigo-700 cursor-pointer"
+          />
+          <input
+            id="num-envelopes"
+            aria-label="Annual Envelopes number"
+            type="number"
+            min="50"
+            max="15000"
+            step="10"
+            value={initialPreset.annualEnvelopes}
+            class="w-20 rounded border px-1.5 py-0.5 font-mono text-xs font-bold tabular-nums text-right"
+            style="background:var(--bg);border-color:var(--border);color:var(--ink)"
+          />
+        </div>
+      </div>
+
+      <div class="lg:col-span-3 flex flex-col gap-1">
+        <div class="flex items-center justify-between text-[11px] font-semibold" style="color:var(--muted)">
+          <label for="inp-skew">Heaviest Sender Share</label>
+          <span class="font-mono font-bold tabular-nums" style="color:var(--trap)" id="lbl-skew">
+            {initialResult.inputs.effectiveHeaviestSharePct}% ({initialResult.inputs.heaviestSenderEnvelopes} env)
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input
+            id="inp-skew"
+            name="heaviestSenderSharePct"
+            type="range"
+            min="10"
+            max="100"
+            step="5"
+            value={initialPreset.heaviestSenderSharePct}
+            class="w-full accent-amber-600 cursor-pointer"
+          />
+          <span class="font-mono text-[10px] px-1.5 py-0.5 rounded whitespace-nowrap font-semibold" style="background:var(--trap-amber-soft);color:var(--trap-amber)" id="lbl-cap-flag">
+            Cap: 100/user
+          </span>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1 lg:pt-0 lg:justify-end text-xs font-medium" style="color:var(--ink)">
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="chk-pdf" name="needPdfEditing" type="checkbox" class="rounded accent-indigo-700" />
+          <span>PDF Editing</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="chk-templates" name="needTemplates" type="checkbox" checked class="rounded accent-indigo-700" />
+          <span>Templates</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="chk-workflow" name="needWorkflow" type="checkbox" class="rounded accent-indigo-700" />
+          <span>Workflow Bots</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- BAND 2: Full-Width Live 5-Provider Overage Diff Matrix (RIGHT IN FIRST FOLD) -->
+    <section class="matrix-panel overflow-hidden" id="diff-matrix" data-track-sec="overage-diff-matrix">
+      <!-- Compact Status Ribbon -->
+      <div
+        class="px-3.5 py-2 border-b flex flex-wrap items-center justify-between gap-2 text-xs"
+        style="background:var(--surface-alt);border-color:var(--border)"
+      >
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            id="trap-pill"
+            class="inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[11px] font-bold"
+            style="background:var(--trap-soft);color:var(--trap);border:1px solid var(--trap-border)"
+          >
+            OVERAGE TRAP: +{initialResult.docusignSkewExcess.toLocaleString('en-US')} excess env ({fmt(initialResult.docusignOverageLowUsd)}–{fmt(initialResult.docusignOverageHighUsd)}/yr)
+          </span>
+          <span class="hidden sm:inline font-mono text-[11px]" style="color:var(--muted)" id="pooled-note">
+            DocuSign pool: {initialResult.docusignPooledAllowance} env · Power user: {initialResult.inputs.heaviestSenderEnvelopes} env
+          </span>
+        </div>
+        <div class="font-mono text-xs font-bold tabular-nums" style="color:var(--savings-deep)" id="best-summary-inline">
+          Top Match: {initialResult.bestMatch.vendor} ({fmt(initialResult.bestMatch.totalAnnualUsd)}/yr · Save {fmt(initialResult.bestMatch.savingsVsDocuSignAnnualUsd)}/yr)
+        </div>
+      </div>
+
+      <!-- 5-Provider Diff Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm" id="provider-diff-table">
+          <thead>
+            <tr class="border-b font-mono text-[11px] uppercase tracking-wider" style="background:var(--bg);border-color:var(--border);color:var(--muted)">
+              <th class="py-2 pl-3.5 pr-2 font-semibold">Provider &amp; Plan</th>
+              <th class="py-2 px-2 text-right font-semibold">Base Seats</th>
+              <th class="py-2 px-2 text-right font-semibold">Overage / Add-On</th>
+              <th class="py-2 px-2 text-right font-semibold">Year-1 Total</th>
+              <th class="py-2 px-2 text-right font-semibold">Annual Diff vs DocuSign</th>
+              <th class="py-2 pl-2 pr-3.5 text-right font-semibold">Action</th>
+            </tr>
+          </thead>
+          <tbody id="diff-tbody" class="divide-y" style="border-color:var(--border-subtle)">
+            {initialResult.rows.map((row) => (
+              <tr
+                data-provider-row={row.id}
+                class={row.isBenchmark ? 'matrix-row-trap' : row.isBestMatch ? 'matrix-row-best' : ''}
+              >
+                <td class="py-2.5 pl-3.5 pr-2 align-middle">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-display font-bold" style="color:var(--ink)">{row.vendor}</span>
+                    <span class="font-mono text-[11px]" style="color:var(--muted)">{row.planLabel}</span>
+                    <span
+                      class="rounded px-1.5 py-0.5 font-mono text-[10px] font-bold"
+                      style={
+                        row.isBenchmark
+                          ? 'background:var(--trap);color:#FFFFFF'
+                          : row.isBestMatch
+                            ? 'background:var(--savings-deep);color:#FFFFFF'
+                            : 'background:var(--accent-soft);color:var(--accent)'
+                      }
+                    >
+                      {row.isBestMatch ? 'Lowest Cost Match' : row.badge}
+                    </span>
+                  </div>
+                  <div class="text-[11px] mt-0.5 line-clamp-1" style="color:var(--muted)">{row.featureMatchNote}</div>
+                </td>
+                <td class="py-2.5 px-2 text-right font-mono tabular-nums align-middle" style="color:var(--ink)">
+                  {fmt(row.baseAnnualUsd)}
+                </td>
+                <td
+                  class="py-2.5 px-2 text-right font-mono tabular-nums align-middle"
+                  style={row.overageAnnualUsd > 0 && row.isBenchmark ? 'color:var(--trap);font-weight:700' : 'color:var(--muted)'}
+                >
+                  {row.overageAnnualUsd + row.pdfAddOnAnnualUsd > 0
+                    ? `+${fmt(row.overageAnnualUsd + row.pdfAddOnAnnualUsd)}`
+                    : '$0'}
+                </td>
+                <td class="py-2.5 px-2 text-right font-mono font-extrabold tabular-nums align-middle" style="color:var(--ink)">
+                  {fmt(row.totalAnnualUsd)}
+                  <div class="text-[10px] font-normal" style="color:var(--muted)">${row.effectivePerEnvelopeUsd.toFixed(2)}/env</div>
+                </td>
+                <td class="py-2.5 px-2 text-right font-mono font-bold tabular-nums align-middle">
+                  {row.isBenchmark ? (
+                    <span style="color:var(--trap)">Baseline</span>
+                  ) : row.savingsVsDocuSignAnnualUsd >= 0 ? (
+                    <span style="color:var(--savings-deep)">
+                      Save {fmt(row.savingsVsDocuSignAnnualUsd)}/yr
+                      <span class="block text-[10px] font-semibold">(-{row.savingsPct}% · 3yr: {fmt(row.threeYearSavingsVsDocuSignUsd)})</span>
+                    </span>
+                  ) : (
+                    <span style="color:var(--trap-amber)">+{fmt(Math.abs(row.savingsVsDocuSignAnnualUsd))}/yr</span>
+                  )}
+                </td>
+                <td class="py-2.5 pl-2 pr-3.5 text-right align-middle whitespace-nowrap">
+                  <a
+                    href={`/api/go?p=${row.affiliateSlug}`}
+                    target="_blank"
+                    rel="sponsored nofollow noopener"
+                    class={
+                      row.isBenchmark
+                        ? 'inline-block rounded border px-2.5 py-1 text-xs font-semibold hover:opacity-80'
+                        : row.isBestMatch
+                          ? 'ui-btn-savings inline-block px-2.5 py-1 text-xs font-bold shadow-2xs'
+                          : 'ui-btn-primary inline-block px-2.5 py-1 text-xs font-semibold'
+                    }
+                    style={row.isBenchmark ? 'border-color:var(--border);color:var(--muted);background:var(--surface)' : undefined}
+                  >
+                    {row.ctaLabel}
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Compact Footer inside Matrix: 3-Year SVG Trajectory + Export/Copy Controls -->
+      <div
+        class="p-3.5 border-t grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"
+        style="background:var(--bg);border-color:var(--border)"
+      >
+        <!-- Inline SVG 3-Year Cumulative Cost Trajectory -->
+        <div class="lg:col-span-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <span class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--ink)">
+              3-Year Cumulative Cost Trajectory (7% DocuSign Renewal Uplift vs 3% Alt)
+            </span>
+            <div class="flex items-center gap-3 font-mono text-[11px]">
+              <span class="inline-flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-full" style="background:#DC2626"></span>DocuSign</span>
+              <span class="inline-flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-full" style="background:#3730A3"></span>signNow</span>
+              <span class="inline-flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-full" style="background:#0D9488"></span>DocHub</span>
+            </div>
+          </div>
+          <svg
+            id="trajectory-svg"
+            viewBox="0 0 640 132"
+            class="w-full h-28 sm:h-32 rounded border"
+            style="background:var(--surface);border-color:var(--border-subtle)"
+            role="img"
+            aria-label="3-Year cumulative eSignature cost comparison chart between DocuSign, signNow, and DocHub"
+          >
+            <g stroke="#CBD5E1" stroke-opacity="0.45" stroke-dasharray="3 3">
+              <line x1="56" y1="20" x2="612" y2="20" />
+              <line x1="56" y1="60" x2="612" y2="60" />
+              <line x1="56" y1="100" x2="612" y2="100" />
+            </g>
+            <g font-family="ui-monospace, monospace" font-size="10" fill="#64748B">
+              <text x="50" y="23" text-anchor="end" id="svg-y-max">$12k</text>
+              <text x="50" y="63" text-anchor="end" id="svg-y-mid">$6k</text>
+              <text x="50" y="103" text-anchor="end">$0</text>
+              <text x="80" y="120" text-anchor="middle">Year 1</text>
+              <text x="334" y="120" text-anchor="middle">Year 2</text>
+              <text x="588" y="120" text-anchor="middle">Year 3</text>
+            </g>
+            <polyline id="svg-line-ds" fill="none" stroke="#DC2626" stroke-width="2.5" points="80,75 334,49 588,22" />
+            <polyline id="svg-line-sn" fill="none" stroke="#3730A3" stroke-width="2.5" points="80,93 334,85 588,78" />
+            <polyline id="svg-line-dh" fill="none" stroke="#0D9488" stroke-width="2.5" points="80,97 334,93 588,90" />
+            <g id="svg-dots-labels" font-family="ui-monospace, monospace" font-size="10" font-weight="700">
+              <circle id="svg-dot-ds" cx="588" cy="22" r="4" fill="#DC2626" />
+              <text id="svg-lbl-ds" x="580" y="16" text-anchor="end" fill="#DC2626">{fmt(initialResult.threeYearTrajectory[2].docusign)}</text>
+              <circle id="svg-dot-sn" cx="588" cy="78" r="4" fill="#3730A3" />
+              <text id="svg-lbl-sn" x="580" y="74" text-anchor="end" fill="#3730A3">{fmt(initialResult.threeYearTrajectory[2].signnow)}</text>
+              <circle id="svg-dot-dh" cx="588" cy="90" r="4" fill="#0D9488" />
+              <text id="svg-lbl-dh" x="580" y="102" text-anchor="end" fill="#0D9488">{fmt(initialResult.threeYearTrajectory[2].dochub)}</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Safari-Safe Action Buttons -->
+        <div class="lg:col-span-4 flex flex-col gap-2">
+          <div class="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              id="btn-copy-diff"
+              class="rounded-md border px-2.5 py-2 text-xs font-semibold cursor-pointer spring-press"
+              style="background:var(--surface);border-color:var(--border);color:var(--ink)"
+            >
+              Copy Cost Diff
+            </button>
+            <button
+              type="button"
+              id="btn-copy-share"
+              class="rounded-md border px-2.5 py-2 text-xs font-semibold cursor-pointer spring-press"
+              style="background:var(--surface);border-color:var(--border);color:var(--ink)"
+            >
+              Copy Share Link
+            </button>
+            <button
+              type="button"
+              id="btn-copy-md"
+              class="rounded-md border px-2.5 py-2 text-xs font-semibold cursor-pointer spring-press"
+              style="background:var(--surface);border-color:var(--border);color:var(--ink)"
+            >
+              Copy Reddit Table (MD)
+            </button>
+            <button
+              type="button"
+              id="btn-save-png"
+              class="ui-btn-primary px-2.5 py-2 text-xs font-bold cursor-pointer spring-press"
+            >
+              Save PNG Card
+            </button>
+          </div>
+          <p class="text-[11px] leading-snug" style="color:var(--muted)" id="action-status">
+            Affiliate disclosure: partner links routed via /api/go may earn a referral fee at zero extra cost to you.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honest Trade-Off Strip (Compact 4-Card Summary) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1" aria-label="Honest trade-offs per eSignature alternative">
+      <div class="ui-card p-3 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-display text-xs font-bold" style="color:var(--ink)">signNow Trade-Off</span>
+          <a href="/api/go?p=signnow-business" target="_blank" rel="sponsored nofollow noopener" class="font-mono text-[11px] font-bold underline" style="color:var(--accent)">$8–$15/mo</a>
+        </div>
+        <p class="text-xs leading-relaxed" style="color:var(--muted)">Lowest team seat rate and ~$1.50 extra invites, but lacks a full native PDF text editor and uses a plainer UI than DocuSign.</p>
+      </div>
+      <div class="ui-card p-3 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-display text-xs font-bold" style="color:var(--ink)">airSlate WorkFlow Trade-Off</span>
+          <a href="/api/go?p=airslate-workflow" target="_blank" rel="sponsored nofollow noopener" class="font-mono text-[11px] font-bold underline" style="color:var(--accent)">Team Bundle</a>
+        </div>
+        <p class="text-xs leading-relaxed" style="color:var(--muted)">Beats per-seat pricing above ~10 seats when you use CRM bots and document generation; overpriced for 1–4 seat teams.</p>
+      </div>
+      <div class="ui-card p-3 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-display text-xs font-bold" style="color:var(--ink)">DocHub Pro Trade-Off</span>
+          <a href="/api/go?p=dochub-pro" target="_blank" rel="sponsored nofollow noopener" class="font-mono text-[11px] font-bold underline" style="color:var(--accent)">$8/user/mo</a>
+        </div>
+        <p class="text-xs leading-relaxed" style="color:var(--muted)">Replaces both Acrobat and DocuSign for solo agents and Google Drive teams, but omits conditional CRM approval routing.</p>
+      </div>
+      <div class="ui-card p-3 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-display text-xs font-bold" style="color:var(--ink)">pdfFiller Trade-Off</span>
+          <a href="/api/go?p=pdffiller-plus" target="_blank" rel="sponsored nofollow noopener" class="font-mono text-[11px] font-bold underline" style="color:var(--accent)">$12–$15/mo</a>
+        </div>
+        <p class="text-xs leading-relaxed" style="color:var(--muted)">Excels at turning static legal forms into fillable packets with signing, but monthly billing ($30–$40/mo) erases savings unless paid annually.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Sticky Bottom Result Bar (md:hidden) -->
+  <div
+    class="mobile-sticky-bar md:hidden fixed bottom-0 inset-x-0 z-40 border-t px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-lg"
+    style="background:var(--surface);border-color:var(--border)"
+  >
+    <div class="min-w-0 font-mono text-xs">
+      <div class="font-bold truncate" style="color:var(--ink)" id="mobile-best-line">
+        Best Match: {fmt(initialResult.bestMatch.totalAnnualUsd)}/yr
+      </div>
+      <div class="text-[11px] font-semibold truncate" style="color:var(--savings-deep)" id="mobile-save-line">
+        Save {fmt(initialResult.bestMatch.savingsVsDocuSignAnnualUsd)} vs DocuSign
+      </div>
+    </div>
+    <a
+      href="#diff-matrix"
+      class="ui-btn-savings px-3 py-1.5 text-xs font-bold shrink-0 whitespace-nowrap"
+    >
+      Compare ↓
+    </a>
+  </div>
+
+  <!-- 9-Block E-E-A-T Tool Landing Guide -->
+  <ToolLandingGuide
+    toolName="ESignCost Overage Diff Workbench"
+    authorSlug="claire-mercer"
+    reviewerSlug="david-alvarez"
+    lastTested="2026-12-24"
+    headings={guideHeadings}
+    answerSummary="DocuSign Standard ($25/user/mo annual) and Business Pro ($40/user/mo annual) cap web plans at 100 envelopes per user per year. When a 5-seat real estate team sends 900 envelopes with one transaction coordinator sending 45% (405 envelopes), DocuSign incurs 400 excess envelopes at $4.50 to $7.00 each ($1,800 to $2,800 in overage penalties), pushing Year-1 cost to $3,700 vs $1,080 on signNow Business or $480 on DocHub Pro."
+    steps={[
+      {
+        title: 'Pick a preset or enter team seats and annual volume',
+        detail: 'Start with Solo Agent (150/yr), 5-Seat Real Estate (900/yr), 12-Seat HR/Ops (2,400/yr), or 25-Seat Agency (4,800/yr), then fine-tune seats (1–100) and annual envelopes (50–15,000).',
+      },
+      {
+        title: 'Set Heaviest Sender Share % to expose per-seat cap skew',
+        detail: 'Most teams do not distribute sends evenly. Drag the share slider to match your busiest coordinator or recruiter (typically 35%–60%) to reveal DocuSign per-seat cap breaches.',
+      },
+      {
+        title: 'Toggle PDF Editing, Templates, and Workflow Bots',
+        detail: 'Enabling PDF Editing adds Adobe Acrobat Pro ($239.88/seat/yr) to eSign-only vendors so bundled tools like DocHub Pro, pdfFiller, and airSlate compare apples to apples.',
+      },
+      {
+        title: 'Export a Markdown table or 1200x630 PNG diff card',
+        detail: 'Copy the Reddit/Slack Markdown comparison or download a browser-rendered PNG summary to attach directly to your internal renewal review or procurement ticket.',
+      },
+    ]}
+    workedExample={{
+      scenario: 'Verified benchmark run on 2026-12-24 for a 5-seat residential real estate brokerage sending 900 listing agreements and disclosures per year, where one transaction coordinator sends 45% of total volume.',
+      inputs: [
+        { label: 'Team Seats', value: '5 seats (Annual Billing)' },
+        { label: 'Annual Envelopes Sent', value: '900 envelopes/yr' },
+        { label: 'Heaviest Sender Share', value: '45% (405 envelopes)' },
+        { label: 'Required Features', value: 'Reusable Templates (PDF Edit: Off)' },
+      ],
+      outputs: [
+        { label: 'DocuSign Standard Total', value: '$3,700/yr ($1,500 base + $2,200 overage)' },
+        { label: 'signNow Business Total', value: '$1,080/yr (Save $2,620/yr)' },
+        { label: 'DocHub Pro Total', value: '$480/yr (Save $3,220/yr)' },
+        { label: '3-Year Savings (signNow vs DocuSign)', value: '$8,360 over 3 years' },
+      ],
+      note: 'DocuSign overage is modeled at the $5.50/envelope midpoint across reported $4.50–$7.00 renewal schedules. Check your order form to confirm whether your account includes pooled team envelopes.',
+    }}
+    methodology={{
+      summary: 'ESignCost computes Year-1 seat totals, per-seat skew overage exposure, standalone PDF editor add-ons, and 3-year cumulative renewals (modeling 7% annual base uplift on DocuSign vs 3% on alternatives) deterministically in TypeScript.',
+      formula: 'DocuSign_Year1 = (Seats × Rate_mo × 12) + (SkewExcessEnv × $5.50) + (NeedPDF ? Seats × $239.88 : $0)\nSkewExcessEnv = max(0, HeaviestUserEnv - 100) + max(0, RemainingEnv - (Seats - 1) × 100)',
+      sources: [
+        { label: 'DocuSign Published eSignature Pricing & 100-Envelope Cap Terms', url: 'https://www.docusign.com/products-and-pricing' },
+        { label: 'Dropbox Sign Published Plan Tiers', url: 'https://sign.dropbox.com/pricing' },
+        { label: 'ESignCost 14-Plan Verified Dataset & Changelog', url: 'https://esigncost.com/chart/' },
+      ],
+    }}
+    limitations={[
+      'Enterprise negotiated DocuSign agreements with custom pooled envelope blocks (10,000+ envelopes/yr) often carry per-envelope unit prices between $1.80 and $3.20 rather than web-plan $4.50–$7.00 overages.',
+      'This workbench models web-app user licenses; if your engineering team embeds signing inside a SaaS product via REST API, use our dedicated Embedded eSignature API Cost Calculator instead.',
+      'If a regulated counterparty or title company contractually requires a DocuSign Certificate of Completion, keep 1–2 DocuSign seats for exceptions and move internal/client packets to a lower-cost platform.',
+    ]}
+    concept={{
+      heading: 'Why DocuSign’s 100-Envelope Per-Seat Cap Creates Hidden Renewal Spikes',
+      paragraphs: [
+        'On paper, DocuSign Standard at $25/user/month looks only $10 to $17 more expensive per seat than signNow Business ($8/user/month) or DocHub Pro ($8/user/month). In real offices, however, envelope distribution is rarely uniform. A single HR coordinator, paralegal, or real estate transaction manager frequently sends 35% to 60% of the company’s annual documents while partners or agents send fewer than 20 each.',
+        'Because standard web tiers allocate 100 envelopes per user per year, breaching that ceiling triggers either per-envelope overage invoices ($4.50 to $7.00 each) or a mid-term sales call to add prepaid envelope packs. Over three years, combining annual renewal uplifts with overage charges routinely doubles the headline seat price — which is why separating base seat math from envelope skew math is essential before signing an auto-renewing annual agreement.',
+      ],
+    }}
+    behindTheScenes="All 14 eSignature plans and 16 deterministic formula assertions in ESignCost are verified against published vendor rate cards before every build. Corrections submitted via our Contact page are dated and logged in our Changelog."
+    faqs={[
+      {
+        question: 'Does DocuSign pool the 100-envelope annual limit across all users on Standard?',
+        answer: 'DocuSign web plans grant 100 envelopes per user per year. While multi-user Business accounts may receive shared pooling up to Seats × 100, any volume above that pool — or single-user accounts exceeding 100 envelopes — triggers overage fees ($4.50–$7.00/envelope) or an account upgrade notice. Use our Envelope Overage Calculator to toggle pooled vs non-pooled enforcement.',
+      },
+      {
+        question: 'Are signatures from signNow, DocHub, and pdfFiller legally binding under the ESIGN Act?',
+        answer: 'Yes. In the United States, the federal ESIGN Act and state-level UETA validate electronic signatures that capture signer intent, consent, record association, and tamper-evident audit trails. signNow, airSlate, DocHub, and pdfFiller all generate timestamped audit logs with IP and email verification.',
+      },
+      {
+        question: 'When does airSlate WorkFlow cost less than per-seat eSignature plans?',
+        answer: 'airSlate WorkFlow’s flat team bundle ($399/month annual benchmark for up to 20 seats and 6,000 runs/year) costs more than signNow or DocHub for 1–5 person teams, but becomes cheaper than DocuSign Business Pro + Acrobat Pro once a team passes roughly 8–10 seats and actively uses CRM bots or automated document generation.',
+      },
+      {
+        question: 'Why does toggling PDF Editing add $239.88/seat/year to DocuSign and signNow?',
+        answer: 'Neither DocuSign nor signNow includes a full native PDF text/page editor. Teams that mark up or redact PDFs before sending must pay for a separate editor like Adobe Acrobat Pro ($19.99/user/month annual = $239.88/yr), whereas DocHub Pro, pdfFiller, and airSlate bundle PDF editing and eSignature into one subscription.',
+      },
+    ]}
+  />
+
+  <div class="mx-auto max-w-4xl px-4 sm:px-6 pb-8 space-y-6">
+    <MicroFeedbackBar context="home-overage-workbench" />
+    <EmbedWidgetSnippets
+      widgetTitle="Embed the ESignCost Overage Diff Calculator"
+      embedPath="/"
+      heightPx={640}
+    />
+  </div>
+
+  <TopicClusterLinks
+    heading="Explore Specialized ESignCost Calculators & Procurement Guides"
+    relatedTools={[
+      {
+        title: 'DocuSign Envelope Overage Penalty Estimator',
+        href: '/envelope-overage-calculator/',
+        desc: 'Compare pooled vs non-pooled per-seat skew penalties from $4.50 to $7.00/envelope.',
+      },
+      {
+        title: 'Embedded eSignature API Cost Calculator',
+        href: '/esignature-api-cost-calculator/',
+        desc: 'Model monthly API envelope costs across DocuSign API, signNow API, and Dropbox Sign API.',
+      },
+      {
+        title: 'PDF Editor vs. eSign Bundle Calculator',
+        href: '/pdf-editor-vs-esign-bundle/',
+        desc: 'Quantify annual waste from paying separately for Adobe Acrobat + DocuSign.',
+      },
+      {
+        title: '14-Plan eSignature Pricing & Overage Chart',
+        href: '/chart/',
+        desc: 'Filter and sort 14 verified plans across 8 vendors with honest trade-offs.',
+      },
+    ]}
+    relatedGuides={[
+      {
+        title: 'DocuSign 100-Envelope Limit & Overage Fees (2026 Breakdown)',
+        href: '/guides/docusign-100-envelope-limit-overage-fees/',
+        desc: 'Exact fee schedules, skew traps, and renewal negotiation levers.',
+      },
+      {
+        title: 'DocuSign vs. signNow: 3-Year Team Cost Audit',
+        href: '/guides/docusign-vs-signnow-3-year-team-cost/',
+        desc: 'Side-by-side 3-year total cost for 5, 12, and 25 seat teams.',
+      },
+      {
+        title: 'Best DocuSign Alternatives for Real Estate Teams',
+        href: '/guides/best-docusign-alternatives-for-real-estate-teams/',
+        desc: 'High-volume listing & transaction coordinator stack comparison.',
+      },
+      {
+        title: 'DocHub vs. pdfFiller for Small Business Contracts',
+        href: '/guides/dochub-vs-pdffiller-for-small-business-contracts/',
+        desc: 'Which bundled PDF editor + eSign tool fits Google Drive vs legal forms.',
+      },
+    ]}
+  />
+</BaseLayout>
+
+<script>
+  import { calculateOverageDiff, type BillingCycle, type OverageDiffResult } from '../lib/esign-engine';
+  import { SCENARIO_PRESETS } from '../lib/plans-data';
+  import {
+    readQueryParams,
+    syncUrlParams,
+    safeCopyText,
+    copySpecMarkdown,
+    downloadSpecCardPng,
+  } from '../lib/tool-ux';
+
+  const fmt = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+  const fmtK = (n: number) => (n >= 1000 ? `$${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : `$${Math.round(n)}`);
+
+  const inpSeats = document.getElementById('inp-seats') as HTMLInputElement | null;
+  const numSeats = document.getElementById('num-seats') as HTMLInputElement | null;
+  const lblSeats = document.getElementById('lbl-seats');
+
+  const inpEnv = document.getElementById('inp-envelopes') as HTMLInputElement | null;
+  const numEnv = document.getElementById('num-envelopes') as HTMLInputElement | null;
+  const lblEnv = document.getElementById('lbl-envelopes');
+
+  const inpSkew = document.getElementById('inp-skew') as HTMLInputElement | null;
+  const lblSkew = document.getElementById('lbl-skew');
+
+  const chkPdf = document.getElementById('chk-pdf') as HTMLInputElement | null;
+  const chkTpl = document.getElementById('chk-templates') as HTMLInputElement | null;
+  const chkWf = document.getElementById('chk-workflow') as HTMLInputElement | null;
+
+  const trapPill = document.getElementById('trap-pill');
+  const pooledNote = document.getElementById('pooled-note');
+  const bestSummaryInline = document.getElementById('best-summary-inline');
+  const diffTbody = document.getElementById('diff-tbody');
+  const mobileBestLine = document.getElementById('mobile-best-line');
+  const mobileSaveLine = document.getElementById('mobile-save-line');
+  const actionStatus = document.getElementById('action-status');
+
+  const billingBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-billing]'));
+  const presetBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-preset]'));
+
+  let state = {
+    seats: 5,
+    annualEnvelopes: 900,
+    heaviestSenderSharePct: 45,
+    billing: 'annual' as BillingCycle,
+    needPdfEditing: false,
+    needTemplates: true,
+    needWorkflow: false,
+  };
+
+  let lastResult: OverageDiffResult | null = null;
+
+  function applyQueryParams() {
+    const qp = readQueryParams();
+    if (qp.seats) state.seats = Math.max(1, Math.min(100, Number(qp.seats) || 5));
+    if (qp.env) state.annualEnvelopes = Math.max(50, Math.min(15000, Number(qp.env) || 900));
+    if (qp.skew) state.heaviestSenderSharePct = Math.max(10, Math.min(100, Number(qp.skew) || 45));
+    if (qp.billing === 'monthly' || qp.billing === 'annual') state.billing = qp.billing;
+    if (qp.pdf === '1' || qp.pdf === '0') state.needPdfEditing = qp.pdf === '1';
+    if (qp.tpl === '1' || qp.tpl === '0') state.needTemplates = qp.tpl === '1';
+    if (qp.wf === '1' || qp.wf === '0') state.needWorkflow = qp.wf === '1';
+  }
+
+  function syncInputsFromState() {
+    if (inpSeats) inpSeats.value = String(state.seats);
+    if (numSeats) numSeats.value = String(state.seats);
+    if (inpEnv) inpEnv.value = String(state.annualEnvelopes);
+    if (numEnv) numEnv.value = String(state.annualEnvelopes);
+    if (inpSkew) inpSkew.value = String(state.heaviestSenderSharePct);
+    if (chkPdf) chkPdf.checked = state.needPdfEditing;
+    if (chkTpl) chkTpl.checked = state.needTemplates;
+    if (chkWf) chkWf.checked = state.needWorkflow;
+
+    for (const btn of billingBtns) {
+      const isAct = btn.dataset.billing === state.billing;
+      btn.dataset.active = isAct ? '1' : '0';
+      if (isAct) {
+        btn.style.background = 'var(--accent)';
+        btn.style.color = 'var(--accent-ink)';
+      } else {
+        btn.style.background = 'transparent';
+        btn.style.color = 'var(--muted)';
+      }
+    }
+  }
+
+  function updateSvg(res: OverageDiffResult) {
+    const t = res.threeYearTrajectory;
+    const maxVal = Math.max(1000, t[2].docusign, t[2].signnow, t[2].dochub) * 1.08;
+    const yOf = (val: number) => Math.round(100 - (val / maxVal) * 80);
+
+    const setPts = (id: string, vals: [number, number, number]) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute('points', `80,${yOf(vals[0])} 334,${yOf(vals[1])} 588,${yOf(vals[2])}`);
+    };
+
+    setPts('svg-line-ds', [t[0].docusign, t[1].docusign, t[2].docusign]);
+    setPts('svg-line-sn', [t[0].signnow, t[1].signnow, t[2].signnow]);
+    setPts('svg-line-dh', [t[0].dochub, t[1].dochub, t[2].dochub]);
+
+    const yMaxEl = document.getElementById('svg-y-max');
+    const yMidEl = document.getElementById('svg-y-mid');
+    if (yMaxEl) yMaxEl.textContent = fmtK(maxVal);
+    if (yMidEl) yMidEl.textContent = fmtK(maxVal / 2);
+
+    const placeDot = (dotId: string, lblId: string, val: number, yOffset: number) => {
+      const y = yOf(val);
+      const dot = document.getElementById(dotId);
+      const lbl = document.getElementById(lblId);
+      if (dot) dot.setAttribute('cy', String(y));
+      if (lbl) {
+        lbl.setAttribute('y', String(Math.max(14, Math.min(108, y + yOffset))));
+        lbl.textContent = fmt(val);
+      }
+    };
+
+    placeDot('svg-dot-ds', 'svg-lbl-ds', t[2].docusign, -5);
+    placeDot('svg-dot-sn', 'svg-lbl-sn', t[2].signnow, -4);
+    placeDot('svg-dot-dh', 'svg-lbl-dh', t[2].dochub, 11);
+  }
+
+  function render(pushUrl = false) {
+    const res = calculateOverageDiff(state);
+    lastResult = res;
+
+    if (lblSeats) lblSeats.textContent = String(res.inputs.seats);
+    if (lblEnv) lblEnv.textContent = `${res.inputs.annualEnvelopes.toLocaleString('en-US')}/yr`;
+    if (lblSkew) {
+      lblSkew.textContent = `${res.inputs.effectiveHeaviestSharePct}% (${res.inputs.heaviestSenderEnvelopes.toLocaleString('en-US')} env)`;
+      lblSkew.style.color = res.inputs.heaviestSenderEnvelopes > 100 ? 'var(--trap)' : 'var(--savings-deep)';
+    }
+
+    if (trapPill) {
+      if (res.docusignTrapTriggered) {
+        trapPill.textContent = `OVERAGE TRAP: +${res.docusignSkewExcess.toLocaleString('en-US')} excess env (${fmt(res.docusignOverageLowUsd)}–${fmt(res.docusignOverageHighUsd)}/yr)`;
+        trapPill.style.background = 'var(--trap-soft)';
+        trapPill.style.color = 'var(--trap)';
+        trapPill.style.borderColor = 'var(--trap-border)';
+      } else {
+        trapPill.textContent = 'WITHIN 100-ENV/USER CAP: Seat price diff still applies';
+        trapPill.style.background = 'var(--savings-soft)';
+        trapPill.style.color = 'var(--savings-deep)';
+        trapPill.style.borderColor = 'var(--savings-border)';
+      }
+    }
+
+    if (pooledNote) {
+      pooledNote.textContent = `DocuSign pool: ${res.docusignPooledAllowance.toLocaleString('en-US')} env · Power user: ${res.inputs.heaviestSenderEnvelopes.toLocaleString('en-US')} env`;
+    }
+
+    if (bestSummaryInline) {
+      bestSummaryInline.textContent = `Top Match: ${res.bestMatch.vendor} (${fmt(res.bestMatch.totalAnnualUsd)}/yr · Save ${fmt(res.bestMatch.savingsVsDocuSignAnnualUsd)}/yr)`;
+    }
+    if (mobileBestLine) {
+      mobileBestLine.textContent = `Best Match: ${fmt(res.bestMatch.totalAnnualUsd)}/yr (${res.bestMatch.vendor})`;
+    }
+    if (mobileSaveLine) {
+      mobileSaveLine.textContent = `Save ${fmt(res.bestMatch.savingsVsDocuSignAnnualUsd)} vs DocuSign`;
+    }
+
+    if (diffTbody) {
+      diffTbody.innerHTML = '';
+      for (const row of res.rows) {
+        const tr = document.createElement('tr');
+        if (row.isBenchmark) tr.className = 'matrix-row-trap';
+        else if (row.isBestMatch) tr.className = 'matrix-row-best';
+
+        const addOnTotal = row.overageAnnualUsd + row.pdfAddOnAnnualUsd;
+        const badgeStyle = row.isBenchmark
+          ? 'background:var(--trap);color:#FFFFFF'
+          : row.isBestMatch
+            ? 'background:var(--savings-deep);color:#FFFFFF'
+            : 'background:var(--accent-soft);color:var(--accent)';
+
+        const diffCellHtml = row.isBenchmark
+          ? '<span style="color:var(--trap)">Baseline</span>'
+          : row.savingsVsDocuSignAnnualUsd >= 0
+            ? `<span style="color:var(--savings-deep)">Save ${fmt(row.savingsVsDocuSignAnnualUsd)}/yr<span class="block text-[10px] font-semibold">(-${row.savingsPct}% · 3yr: ${fmt(row.threeYearSavingsVsDocuSignUsd)})</span></span>`
+            : `<span style="color:var(--trap-amber)">+${fmt(Math.abs(row.savingsVsDocuSignAnnualUsd))}/yr</span>`;
+
+        const td1 = document.createElement('td');
+        td1.className = 'py-2.5 pl-3.5 pr-2 align-middle';
+        td1.innerHTML = `<div class="flex flex-wrap items-center gap-1.5"><span class="font-display font-bold" style="color:var(--ink)">${row.vendor}</span><span class="font-mono text-[11px]" style="color:var(--muted)">${row.planLabel}</span><span class="rounded px-1.5 py-0.5 font-mono text-[10px] font-bold" style="${badgeStyle}">${row.isBestMatch ? 'Lowest Cost Match' : row.badge}</span></div><div class="text-[11px] mt-0.5 line-clamp-1" style="color:var(--muted)">${row.featureMatchNote}</div>`;
+
+        const td2 = document.createElement('td');
+        td2.className = 'py-2.5 px-2 text-right font-mono tabular-nums align-middle';
+        td2.style.color = 'var(--ink)';
+        td2.textContent = fmt(row.baseAnnualUsd);
+
+        const td3 = document.createElement('td');
+        td3.className = 'py-2.5 px-2 text-right font-mono tabular-nums align-middle';
+        td3.style.color = row.overageAnnualUsd > 0 && row.isBenchmark ? 'var(--trap)' : 'var(--muted)';
+        if (row.overageAnnualUsd > 0 && row.isBenchmark) td3.style.fontWeight = '700';
+        td3.textContent = addOnTotal > 0 ? `+${fmt(addOnTotal)}` : '$0';
+
+        const td4 = document.createElement('td');
+        td4.className = 'py-2.5 px-2 text-right font-mono font-extrabold tabular-nums align-middle';
+        td4.style.color = 'var(--ink)';
+        td4.innerHTML = `${fmt(row.totalAnnualUsd)}<div class="text-[10px] font-normal" style="color:var(--muted)">$${row.effectivePerEnvelopeUsd.toFixed(2)}/env</div>`;
+
+        const td5 = document.createElement('td');
+        td5.className = 'py-2.5 px-2 text-right font-mono font-bold tabular-nums align-middle';
+        td5.innerHTML = diffCellHtml;
+
+        const td6 = document.createElement('td');
+        td6.className = 'py-2.5 pl-2 pr-3.5 text-right align-middle whitespace-nowrap';
+        const a = document.createElement('a');
+        a.setAttribute('href', `/api/go?p=${encodeURIComponent(row.affiliateSlug)}`);
+        a.target = '_blank';
+        a.rel = 'sponsored nofollow noopener';
+        a.textContent = row.ctaLabel;
+        a.className = row.isBenchmark
+          ? 'inline-block rounded border px-2.5 py-1 text-xs font-semibold hover:opacity-80'
+          : row.isBestMatch
+            ? 'ui-btn-savings inline-block px-2.5 py-1 text-xs font-bold shadow-2xs'
+            : 'ui-btn-primary inline-block px-2.5 py-1 text-xs font-semibold';
+        if (row.isBenchmark) {
+          a.style.borderColor = 'var(--border)';
+          a.style.color = 'var(--muted)';
+          a.style.background = 'var(--surface)';
+        }
+        td6.appendChild(a);
+
+        tr.append(td1, td2, td3, td4, td5, td6);
+        diffTbody.appendChild(tr);
+      }
+    }
+
+    updateSvg(res);
+
+    if (pushUrl) {
+      syncUrlParams({
+        seats: state.seats,
+        env: state.annualEnvelopes,
+        skew: state.heaviestSenderSharePct,
+        billing: state.billing,
+        pdf: state.needPdfEditing ? '1' : '0',
+        tpl: state.needTemplates ? '1' : '0',
+        wf: state.needWorkflow ? '1' : '0',
+      });
+    }
+  }
+
+  function clearActivePresets() {
+    presetBtns.forEach((b) => (b.dataset.active = '0'));
+  }
+
+  function setStatus(msg: string) {
+    if (actionStatus) {
+      actionStatus.textContent = msg;
+      actionStatus.style.color = 'var(--savings-deep)';
+      setTimeout(() => {
+        if (actionStatus) actionStatus.style.color = 'var(--muted)';
+      }, 2600);
+    }
+  }
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = SCENARIO_PRESETS.find((p) => p.id === btn.dataset.preset);
+      if (!preset) return;
+      state = {
+        ...state,
+        seats: preset.seats,
+        annualEnvelopes: preset.annualEnvelopes,
+        heaviestSenderSharePct: preset.heaviestSenderSharePct,
+        needPdfEditing: preset.needPdfEditing,
+        needTemplates: preset.needTemplates,
+        needWorkflow: preset.needWorkflow,
+      };
+      presetBtns.forEach((b) => (b.dataset.active = b === btn ? '1' : '0'));
+      syncInputsFromState();
+      render(true);
+    });
+  });
+
+  billingBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.billing = btn.dataset.billing === 'monthly' ? 'monthly' : 'annual';
+      syncInputsFromState();
+      render(true);
+    });
+  });
+
+  inpSeats?.addEventListener('input', () => {
+    state.seats = Number(inpSeats.value) || 1;
+    if (numSeats) numSeats.value = String(state.seats);
+    clearActivePresets();
+    render(true);
+  });
+  numSeats?.addEventListener('input', () => {
+    state.seats = Math.max(1, Math.min(100, Number(numSeats.value) || 1));
+    if (inpSeats) inpSeats.value = String(state.seats);
+    clearActivePresets();
+    render(true);
+  });
+  inpEnv?.addEventListener('input', () => {
+    state.annualEnvelopes = Number(inpEnv.value) || 50;
+    if (numEnv) numEnv.value = String(state.annualEnvelopes);
+    clearActivePresets();
+    render(true);
+  });
+  numEnv?.addEventListener('input', () => {
+    state.annualEnvelopes = Math.max(50, Math.min(15000, Number(numEnv.value) || 50));
+    if (inpEnv) inpEnv.value = String(state.annualEnvelopes);
+    clearActivePresets();
+    render(true);
+  });
+  inpSkew?.addEventListener('input', () => {
+    state.heaviestSenderSharePct = Number(inpSkew.value) || 20;
+    clearActivePresets();
+    render(true);
+  });
+  chkPdf?.addEventListener('change', () => {
+    state.needPdfEditing = Boolean(chkPdf.checked);
+    clearActivePresets();
+    render(true);
+  });
+  chkTpl?.addEventListener('change', () => {
+    state.needTemplates = Boolean(chkTpl.checked);
+    clearActivePresets();
+    render(true);
+  });
+  chkWf?.addEventListener('change', () => {
+    state.needWorkflow = Boolean(chkWf.checked);
+    clearActivePresets();
+    render(true);
+  });
+
+  document.getElementById('btn-copy-diff')?.addEventListener('click', async () => {
+    if (!lastResult) return;
+    const lines = [
+      `ESignCost Overage Diff (${lastResult.inputs.seats} seats · ${lastResult.inputs.annualEnvelopes} env/yr · ${lastResult.inputs.billing})`,
+      ...lastResult.rows.map(
+        (r) =>
+          `- ${r.vendor} ${r.planLabel}: ${fmt(r.totalAnnualUsd)}/yr (${r.isBenchmark ? 'DocuSign Baseline' : r.savingsVsDocuSignAnnualUsd >= 0 ? `Save ${fmt(r.savingsVsDocuSignAnnualUsd)}/yr` : `+${fmt(Math.abs(r.savingsVsDocuSignAnnualUsd))}/yr`})`
+      ),
+      `Source: ${window.location.href}`,
+    ];
+    const ok = await safeCopyText(lines.join('\n'));
+    setStatus(ok ? 'Copied 5-provider cost diff to clipboard.' : 'Clipboard blocked by browser.');
+  });
+
+  document.getElementById('btn-copy-share')?.addEventListener('click', async () => {
+    const shareUrl = syncUrlParams({
+      seats: state.seats,
+      env: state.annualEnvelopes,
+      skew: state.heaviestSenderSharePct,
+      billing: state.billing,
+      pdf: state.needPdfEditing ? '1' : '0',
+      tpl: state.needTemplates ? '1' : '0',
+      wf: state.needWorkflow ? '1' : '0',
+    });
+    const ok = await safeCopyText(shareUrl || window.location.href);
+    setStatus(ok ? 'Copied shareable calculator URL to clipboard.' : 'Clipboard blocked by browser.');
+  });
+
+  document.getElementById('btn-copy-md')?.addEventListener('click', async () => {
+    if (!lastResult) return;
+    const rows: Array<[string, string]> = lastResult.rows.map((r) => [
+      `${r.vendor} ${r.planLabel}`,
+      `${fmt(r.totalAnnualUsd)}/yr (Base ${fmt(r.baseAnnualUsd)} + Overage/Add-On ${fmt(r.overageAnnualUsd + r.pdfAddOnAnnualUsd)} | 3-Yr: ${fmt(r.threeYearTotalUsd)})`,
+    ]);
+    const ok = await copySpecMarkdown(
+      `eSignature Cost Diff (${lastResult.inputs.seats} Seats, ${lastResult.inputs.annualEnvelopes} Envelopes/yr)`,
+      rows,
+      window.location.href
+    );
+    setStatus(ok ? 'Copied Reddit-ready Markdown table.' : 'Clipboard blocked by browser.');
+  });
+
+  document.getElementById('btn-save-png')?.addEventListener('click', () => {
+    if (!lastResult) return;
+    const ok = downloadSpecCardPng({
+      brandName: 'ESignCost',
+      domain: 'esigncost.com',
+      title: `eSignature Cost Diff: ${lastResult.inputs.seats} Seats · ${lastResult.inputs.annualEnvelopes.toLocaleString('en-US')} Envelopes/yr`,
+      primaryValue: `Save ${fmt(lastResult.bestMatch.savingsVsDocuSignAnnualUsd)}/yr`,
+      primaryLabel: `${lastResult.bestMatch.vendor} ${lastResult.bestMatch.planLabel} (${fmt(lastResult.bestMatch.totalAnnualUsd)}/yr) vs DocuSign (${fmt(lastResult.benchmarkRow.totalAnnualUsd)}/yr)`,
+      stats: [
+        { label: 'DocuSign Year 1', value: fmt(lastResult.benchmarkRow.totalAnnualUsd) },
+        { label: 'Overage Penalty', value: fmt(lastResult.benchmarkRow.overageAnnualUsd) },
+        { label: lastResult.bestMatch.vendor, value: fmt(lastResult.bestMatch.totalAnnualUsd) },
+        { label: '3-Year Savings', value: fmt(lastResult.bestMatch.threeYearSavingsVsDocuSignUsd) },
+      ],
+      accentHex: '#3730A3',
+      filename: `esigncost-${lastResult.inputs.seats}seats-${lastResult.inputs.annualEnvelopes}env.png`,
+    });
+    setStatus(ok ? 'Downloaded 1200x630 PNG cost summary card.' : 'Unable to generate PNG.');
+  });
+
+  applyQueryParams();
+  syncInputsFromState();
+  render(false);
+</script>

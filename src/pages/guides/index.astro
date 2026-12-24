@@ -1,0 +1,208 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TopicClusterLinks from '../../components/TopicClusterLinks.astro';
+import { SITE } from '../../config/site';
+
+const guides = [
+  {
+    href: '/guides/docusign-100-envelope-limit-overage-fees/',
+    tag: 'Overage Audit',
+    title: 'DocuSign 100-Envelope Limit & Overage Fees (2026)',
+    summary: 'Exact $4.50–$7.00 overage triggers, per-seat skew math when one coordinator sends 45% of team envelopes, and renewal negotiation steps.',
+    stat: '$4.50–$7.00/env',
+  },
+  {
+    href: '/guides/docusign-vs-signnow-3-year-team-cost/',
+    tag: '3-Year Cost Diff',
+    title: 'DocuSign vs. signNow: 3-Year Team Cost Audit',
+    summary: 'Side-by-side 3-year totals for 5, 12, and 25 seat teams including 7% DocuSign annual base uplifts and ~$1.50 extra invite packs.',
+    stat: 'Save 60%–72%',
+  },
+  {
+    href: '/guides/best-docusign-alternatives-for-real-estate-teams/',
+    tag: 'Brokerage Stack',
+    title: 'Best DocuSign Alternatives for Real Estate Teams',
+    summary: 'How listing agents and transaction coordinators cut $2,600+ per year across signNow, DocHub Pro, pdfFiller, and airSlate.',
+    stat: '900+ env/yr',
+  },
+  {
+    href: '/guides/dochub-vs-pdffiller-for-small-business-contracts/',
+    tag: 'PDF + eSign Bundle',
+    title: 'DocHub vs. pdfFiller for Small Business Contracts',
+    summary: 'Head-to-head comparison of browser PDF editing, Google Drive sync, fillable legal intake forms, and annual vs monthly pricing.',
+    stat: '$8 vs $12/mo',
+  },
+  {
+    href: '/guides/esignature-per-seat-vs-per-envelope-pricing/',
+    tag: 'Pricing Models',
+    title: 'eSignature Per-Seat vs. Per-Envelope Pricing Guide',
+    summary: 'Break-even formulas showing exactly when flat per-seat tiers, per-envelope packs, or flat team bundles win from 100 to 5,000 sends/yr.',
+    stat: 'Break-even Math',
+  },
+];
+
+const collectionLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'ESignCost eSignature Pricing & Overage Guides',
+  url: `${SITE.url}/guides/`,
+  dateModified: '2026-12-24',
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: guides.map((g, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: g.title,
+      url: `${SITE.url}${g.href}`,
+    })),
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE.url}/guides/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How often are ESignCost eSignature pricing guides verified?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'All five ESignCost procurement guides and the 14-plan rate matrix are re-audited quarterly against published vendor pricing pages and logged in our Changelog.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Which guide should a 5-seat team read first before renewing DocuSign?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Start with our DocuSign 100-Envelope Limit & Overage Fees guide, then run your exact seat and heaviest-sender share numbers in the 5-Provider Overage Diff Workbench.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="eSignature Cost & Overage Procurement Guides | ESignCost"
+  description="Five verified 2026 eSignature cost guides covering DocuSign 100-envelope overages, signNow 3-year savings, real estate stacks, and PDF bundles."
+  authorSlug="claire-mercer"
+  reviewerSlug="david-alvarez"
+  datePublished="2026-12-24"
+  dateModified="2026-12-24"
+  lastReviewed="2026-12-24"
+  jsonLd={[collectionLd, breadcrumbLd, faqLd]}
+>
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 pt-8 pb-10 space-y-8">
+    <header class="space-y-2 border-b pb-5" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">Procurement Research Library</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:var(--ink)">
+        eSignature Envelope Cap, Renewal &amp; Cost Guides
+      </h1>
+      <p class="text-sm max-w-3xl" style="color:var(--muted)">
+        Actionable, number-first audits written by <a href="/authors/claire-mercer/" class="underline font-semibold" style="color:var(--ink)">Claire Mercer</a> and fact-checked by <a href="/authors/david-alvarez/" class="underline font-semibold" style="color:var(--ink)">David Alvarez</a>. Every guide pairs real 2026 rate cards with deterministic break-even math.
+      </p>
+    </header>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {guides.map((g) => (
+        <article class="ui-card p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] font-bold uppercase px-2 py-0.5 rounded" style="background:var(--accent-soft);color:var(--accent)">{g.tag}</span>
+              <span class="font-mono text-xs font-bold" style="color:var(--savings-deep)">{g.stat}</span>
+            </div>
+            <h2 class="font-display text-lg font-bold leading-snug" style="color:var(--ink)">
+              <a href={g.href} class="hover:underline">{g.title}</a>
+            </h2>
+            <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">{g.summary}</p>
+          </div>
+          <div>
+            <a href={g.href} class="font-mono text-xs font-bold underline" style="color:var(--accent)">
+              Read full cost breakdown →
+            </a>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="matrix-panel p-5 space-y-4">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Quick 2026 eSignature Cost Benchmark Snapshot</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b font-mono uppercase text-[11px]" style="border-color:var(--border);color:var(--muted)">
+              <th class="py-2 pr-3">Team Profile</th>
+              <th class="py-2 px-3 text-right">DocuSign Year-1</th>
+              <th class="py-2 px-3 text-right">signNow Year-1</th>
+              <th class="py-2 px-3 text-right">DocHub Pro Year-1</th>
+              <th class="py-2 pl-3 text-right">Primary Saving Driver</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y font-mono tabular-nums" style="border-color:var(--border-subtle);color:var(--ink)">
+            <tr>
+              <td class="py-2.5 pr-3 font-sans font-semibold">Solo Agent (1 seat · 150 env + PDF)</td>
+              <td class="py-2.5 px-3 text-right" style="color:var(--trap)">$815</td>
+              <td class="py-2.5 px-3 text-right">$411</td>
+              <td class="py-2.5 px-3 text-right font-bold" style="color:var(--savings-deep)">$96</td>
+              <td class="py-2.5 pl-3 text-right font-sans">Replaces Acrobat + 50 overage env</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-sans font-semibold">5-Seat Real Estate (900 env · 45% skew)</td>
+              <td class="py-2.5 px-3 text-right" style="color:var(--trap)">$3,700</td>
+              <td class="py-2.5 px-3 text-right font-bold" style="color:var(--savings-deep)">$1,080</td>
+              <td class="py-2.5 px-3 text-right">$480</td>
+              <td class="py-2.5 pl-3 text-right font-sans">Eliminates $2,200 overage penalty</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-3 font-sans font-semibold">12-Seat HR/Ops (2,400 env + workflow)</td>
+              <td class="py-2.5 px-3 text-right" style="color:var(--trap)">$12,360</td>
+              <td class="py-2.5 px-3 text-right font-bold" style="color:var(--savings-deep)">$3,960</td>
+              <td class="py-2.5 px-3 text-right">$1,152*</td>
+              <td class="py-2.5 pl-3 text-right font-sans">Business Pro seat + 1,200 excess env</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs" style="color:var(--muted)">
+        *DocHub Pro omits multi-step CRM approval bots; for automated workflow teams, compare <code>signNow Business Premium</code> or <code>airSlate WorkFlow</code> on the <a href="/" class="underline font-semibold" style="color:var(--accent)">Overage Diff Workbench</a>.
+      </p>
+      <ul class="list-disc pl-5 text-xs space-y-1" style="color:var(--body)">
+        <li>Every benchmark uses verified December 2026 published annual billing list rates.</li>
+        <li>DocuSign overages use the $5.50/envelope midpoint across $4.50–$7.00 renewal schedules.</li>
+        <li>Need a custom seat or envelope count? Launch the <a href="/envelope-overage-calculator/" class="underline font-semibold" style="color:var(--accent)">Envelope Overage Estimator</a>.</li>
+      </ul>
+    </section>
+
+    <section class="ui-card p-5 space-y-3 text-sm" style="color:var(--body)">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">ESignCost Guide Verification Questions</h2>
+      <details open class="rounded border p-3" style="background:var(--bg);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">How often are ESignCost eSignature pricing guides verified?</summary>
+        <p class="mt-2 text-xs sm:text-sm">All five procurement guides and our 14-plan rate matrix are re-audited quarterly against published vendor pricing pages and logged in our <a href="/changelog/" class="underline font-semibold" style="color:var(--accent)">Changelog</a>.</p>
+      </details>
+      <details open class="rounded border p-3" style="background:var(--bg);border-color:var(--border)">
+        <summary class="cursor-pointer font-semibold" style="color:var(--ink)">Which guide should a 5-seat team read first before renewing DocuSign?</summary>
+        <p class="mt-2 text-xs sm:text-sm">Start with our DocuSign 100-Envelope Limit &amp; Overage Fees guide, then test your exact seat count and heaviest-sender share on the <a href="/" class="underline font-semibold" style="color:var(--accent)">5-Provider Overage Diff Workbench</a>.</p>
+      </details>
+    </section>
+  </div>
+
+  <TopicClusterLinks
+    heading="Interactive ESignCost Calculators"
+    pillar={{ title: '5-Provider eSignature Overage Diff Workbench', href: '/' }}
+    relatedTools={[
+      { title: 'DocuSign Envelope Overage Estimator', href: '/envelope-overage-calculator/', desc: 'Audit pooled vs non-pooled cap exposure.' },
+      { title: 'Embedded eSignature API Cost Calculator', href: '/esignature-api-cost-calculator/', desc: 'Compare DocuSign, signNow, and Dropbox Sign APIs.' },
+      { title: 'PDF Editor vs. eSign Bundle Calculator', href: '/pdf-editor-vs-esign-bundle/', desc: 'Replace Acrobat Pro + DocuSign with one login.' },
+      { title: '14-Plan Pricing & Overage Chart', href: '/chart/', desc: 'Filter all 14 plans and export CSV.' },
+    ]}
+  />
+</BaseLayout>

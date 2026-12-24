@@ -1,0 +1,142 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+import { SITE } from '../../config/site';
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'What is the main price difference between DocHub Pro and pdfFiller Plus in 2026?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'On annual billing, DocHub Pro costs $8/user/month ($96/year) while pdfFiller Plus costs $12/user/month ($144/year). On monthly billing, the gap widens sharply: DocHub Pro is $14/month versus $30/month for pdfFiller Plus.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Should a small business choose DocHub Pro or pdfFiller for legal contracts?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Choose DocHub Pro ($96/yr) if you edit PDFs directly from Gmail or Google Drive and send straightforward signature requests. Choose pdfFiller Plus ($144/yr) or Premium ($180/yr) if you convert static forms into reusable fillable intake URLs or need the USLegal forms library.',
+      },
+    },
+  ],
+};
+---
+
+<GuideArticleLayout
+  title="DocHub vs. pdfFiller for Small Business Contracts (2026)"
+  description="Compare DocHub Pro ($8/mo) vs pdfFiller Plus ($12/mo) for PDF editing, fillable legal forms, Google Drive sync, and 3-year small business cost."
+  eyebrow="PDF + eSign Comparison"
+  answerHeading="DocHub Pro vs. pdfFiller Verdict"
+  answerFirst="Both DocHub Pro and pdfFiller eliminate the need to buy Adobe Acrobat Pro ($239.88/yr) alongside DocuSign ($300+/yr). Choose DocHub Pro ($8/user/mo annual = $96/yr) for fast Google Drive/Gmail PDF edits and unlimited fair-use signing. Choose pdfFiller Plus ($12/user/mo annual = $144/yr) when you need shareable fillable intake forms, payment collection, or USLegal templates."
+  authorSlug="claire-mercer"
+  reviewerSlug="david-alvarez"
+  citations={[
+    `${SITE.url}/pdf-editor-vs-esign-bundle/`,
+    `${SITE.url}/chart/`,
+  ]}
+  jsonLd={[faqLd]}
+  relatedTools={[
+    {
+      title: 'PDF Editor vs. eSign Bundle Calculator',
+      href: '/pdf-editor-vs-esign-bundle/',
+      desc: 'Model exact annual savings vs Adobe Acrobat + DocuSign.',
+    },
+    {
+      title: '14-Plan eSignature Pricing Chart',
+      href: '/chart/',
+      desc: 'Filter all plans that bundle native browser PDF editing.',
+    },
+  ]}
+  relatedGuides={[
+    {
+      title: 'Best DocuSign Alternatives for Real Estate Teams',
+      href: '/guides/best-docusign-alternatives-for-real-estate-teams/',
+      desc: 'How agents use DocHub and pdfFiller on disclosures.',
+    },
+    {
+      title: 'eSignature Per-Seat vs. Per-Envelope Pricing Guide',
+      href: '/guides/esignature-per-seat-vs-per-envelope-pricing/',
+      desc: 'Avoid paying per-envelope surcharges as volume grows.',
+    },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Head-to-Head Spec &amp; Pricing Diff: DocHub Pro vs. pdfFiller</h2>
+    <p>
+      Both DocHub and pdfFiller belong to the airSlate product family, which frequently confuses small-business buyers comparing them side by side. Although both edit PDFs in a web browser and collect ESIGN/UETA-compliant signatures without 100-envelope caps, they target distinct daily workflows and carry very different monthly vs. annual pricing spreads:
+    </p>
+    <div class="overflow-x-auto rounded-lg border" style="border-color:var(--border);background:var(--surface)">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead>
+          <tr class="border-b font-mono uppercase text-[11px]" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+            <th class="py-2.5 px-3">Dimension</th>
+            <th class="py-2.5 px-3">DocHub Pro</th>
+            <th class="py-2.5 px-3">pdfFiller Plus</th>
+            <th class="py-2.5 px-3">pdfFiller Premium</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y" style="border-color:var(--border-subtle);color:var(--ink)">
+          <tr>
+            <td class="py-2.5 px-3 font-semibold">Annual Rate / Seat</td>
+            <td class="py-2.5 px-3 font-mono font-bold" style="color:var(--savings-deep)">$8/mo ($96/yr)</td>
+            <td class="py-2.5 px-3 font-mono font-bold">$12/mo ($144/yr)</td>
+            <td class="py-2.5 px-3 font-mono font-bold">$15/mo ($180/yr)</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-semibold">Monthly (No Annual Lock)</td>
+            <td class="py-2.5 px-3 font-mono">$14/mo ($168/yr)</td>
+            <td class="py-2.5 px-3 font-mono" style="color:var(--trap)">$30/mo ($360/yr)</td>
+            <td class="py-2.5 px-3 font-mono" style="color:var(--trap)">$40/mo ($480/yr)</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-semibold">5-Seat Annual Cost</td>
+            <td class="py-2.5 px-3 font-mono font-bold">$480/yr</td>
+            <td class="py-2.5 px-3 font-mono font-bold">$720/yr</td>
+            <td class="py-2.5 px-3 font-mono font-bold">$900/yr</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-semibold">Best Workflow Strength</td>
+            <td class="py-2.5 px-3">One-click Gmail &amp; Google Drive PDF markup + signing</td>
+            <td class="py-2.5 px-3">Static PDF to fillable web link + reusable templates</td>
+            <td class="py-2.5 px-3">Includes signNow templates + USLegal forms library</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-semibold">Direct Link</td>
+            <td class="py-2.5 px-3"><a href="/api/go?p=dochub-pro" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Try DocHub Pro →</a></td>
+            <td class="py-2.5 px-3"><a href="/api/go?p=pdffiller-plus" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Check pdfFiller →</a></td>
+            <td class="py-2.5 px-3"><a href="/api/go?p=pdffiller-plus" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">Compare Premium →</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Clear Decision Rules: When to Pick Each Tool</h2>
+    <ul class="list-disc pl-5 space-y-2">
+      <li><strong>Pick DocHub Pro ($8/user/mo annual)</strong> if your staff spends 80% of its day in Google Workspace, receives client PDFs via Gmail, needs quick text edits/redactions/page merges, and wants the lowest monthly flexibility ($14/mo if you pay month-to-month).</li>
+      <li><strong>Pick pdfFiller Plus ($12/user/mo annual)</strong> if your office sends standardized W-9s, patient intake forms, rental applications, or vendor onboarding packets via public fillable URLs (LinkToFill) where signers type data directly into locked fields.</li>
+      <li><strong>Pick pdfFiller Premium ($15/user/mo annual)</strong> if you want bundled access to USLegal state-specific contract templates alongside signNow’s multi-step signing order.</li>
+      <li><strong>Skip both and pick signNow Business ($8/user/mo)</strong> if your legal PDFs are already finalized in Word/Google Docs and you only need fast, team-managed multi-signer routing without PDF text editing.</li>
+    </ul>
+    <pre class="overflow-x-auto rounded-lg border p-3 font-mono text-xs" style="background:var(--surface);border-color:var(--border);color:var(--ink)">5-Seat Split Stack (Acrobat Pro + DocuSign Standard + 300 overage env) = $4,349/yr
+5-Seat DocHub Pro Bundle = $480/yr  -> Annual Savings: $3,869/yr ($11,607 over 3 yrs)
+5-Seat pdfFiller Plus    = $720/yr  -> Annual Savings: $3,629/yr ($10,887 over 3 yrs)</pre>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">DocHub vs. pdfFiller Contract Questions</h2>
+    <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+      <summary class="cursor-pointer font-semibold" style="color:var(--ink)">What is the main price difference between DocHub Pro and pdfFiller Plus in 2026?</summary>
+      <p class="mt-2">DocHub Pro costs $8/user/mo billed annually ($14 monthly), whereas pdfFiller Plus costs $12/user/mo billed annually ($30 monthly). Always select annual billing on pdfFiller to avoid the 2.5x monthly surcharge.</p>
+    </details>
+    <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+      <summary class="cursor-pointer font-semibold" style="color:var(--ink)">Should a small business choose DocHub Pro or pdfFiller for legal contracts?</summary>
+      <p class="mt-2">Pick DocHub Pro for Google Drive/Gmail PDF edits and simple signing; pick pdfFiller Plus or Premium if you rely on fillable web intake links and pre-built USLegal forms.</p>
+    </details>
+  </section>
+</GuideArticleLayout>

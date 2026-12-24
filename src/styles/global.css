@@ -1,0 +1,183 @@
+@import "tailwindcss";
+@import "@mf/core/astro/components-tailwind.css";
+
+/* Crisp Legal-Tech Slate Theme for ESignCost
+   Cool Legal-Tech Slate (#F8FAFC), crisp white panels (#FFFFFF, #CBD5E1 borders),
+   Deep Indigo primary (#3730A3 / #4338CA), Overage-Trap Amber-Red (#D97706 / #DC2626),
+   Verified-Savings Teal (#0D9488), plus balanced dark mode. */
+@layer base {
+  :root,
+  html[data-theme="light"] {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --surface-alt: #F1F5F9;
+    --surface-muted: #E2E8F0;
+    --ink: #0F172A;
+    --body: #334155;
+    --muted: #475569;
+    --accent: #3730A3;
+    --accent-hover: #4338CA;
+    --accent-soft: #EEF2FF;
+    --accent-border: #C7D2FE;
+    --accent-ink: #FFFFFF;
+    --savings: #0D9488;
+    --savings-deep: #0F766E;
+    --savings-soft: #F0FDFA;
+    --savings-border: #99F6E4;
+    --trap: #DC2626;
+    --trap-amber: #D97706;
+    --trap-soft: #FEF2F2;
+    --trap-amber-soft: #FFFBEB;
+    --trap-border: #FECACA;
+    --border: #CBD5E1;
+    --border-subtle: #E2E8F0;
+    --radius: 8px;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Backwards-compatible aliases */
+    --bg-ivory: var(--bg);
+    --bg-paper: var(--surface);
+    --ink-primary: var(--ink);
+    --ink-muted: var(--muted);
+    --accent-sage: var(--savings);
+    --accent-gold: var(--trap-amber);
+    --border-warm: var(--border);
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0B1120;
+    --surface: #111827;
+    --surface-alt: #1E293B;
+    --surface-muted: #334155;
+    --ink: #F8FAFC;
+    --body: #CBD5E1;
+    --muted: #94A3B8;
+    --accent: #818CF8;
+    --accent-hover: #6366F1;
+    --accent-soft: #1E1B4B;
+    --accent-border: #3730A3;
+    --accent-ink: #0B1120;
+    --savings: #2DD4BF;
+    --savings-deep: #14B8A6;
+    --savings-soft: #042F2E;
+    --savings-border: #115E59;
+    --trap: #F87171;
+    --trap-amber: #FBBF24;
+    --trap-soft: #2C1216;
+    --trap-amber-soft: #291D0B;
+    --trap-border: #7F1D1D;
+    --border: #334155;
+    --border-subtle: #1E293B;
+  }
+
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, .font-display, .font-serif-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.legal-top-stripe {
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-hover) 58%, var(--savings) 100%);
+}
+
+.ui-card, .paper-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.matrix-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.06);
+}
+
+.matrix-row-trap {
+  background: var(--trap-soft);
+  border-left: 3px solid var(--trap);
+}
+
+.matrix-row-best {
+  background: var(--savings-soft);
+  border-left: 3px solid var(--savings);
+}
+
+.ui-btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: var(--radius);
+  transition: background-color 150ms ease, transform 180ms var(--ease-spring);
+}
+
+.ui-btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.ui-btn-savings {
+  background: var(--savings-deep);
+  color: #FFFFFF;
+  border-radius: var(--radius);
+  transition: filter 150ms ease, transform 180ms var(--ease-spring);
+}
+
+.ui-btn-savings:hover {
+  filter: brightness(0.92);
+}
+
+.spring-press {
+  transition: transform 180ms var(--ease-spring), filter 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.spring-press:active {
+  transform: scale(0.97);
+}
+
+.preset-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--body);
+  border-radius: 6px;
+}
+
+.preset-chip[data-active="1"],
+.preset-chip:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+@media print {
+  header, footer, nav, .no-print, button, select, input[type="search"], .mobile-sticky-bar {
+    display: none !important;
+  }
+  html, body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+}

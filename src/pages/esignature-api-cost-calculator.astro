@@ -1,0 +1,341 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLandingGuide from '../components/ToolLandingGuide.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import TopicClusterLinks from '../components/TopicClusterLinks.astro';
+import { SITE } from '../config/site';
+import { calculateApiCost } from '../lib/esign-engine';
+
+const initial = calculateApiCost({
+  monthlyEnvelopes: 400,
+  needEmbeddedSigning: true,
+  needBulkSend: false,
+  needHipaa: false,
+});
+
+const fmt = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'eSignature API Cost Calculator', item: `${SITE.url}/esignature-api-cost-calculator/` },
+  ],
+};
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Embedded eSignature API Cost Calculator',
+  url: `${SITE.url}/esignature-api-cost-calculator/`,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any (Browser-Based)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+};
+---
+
+<BaseLayout
+  title="eSignature API Cost Calculator | ESignCost"
+  description="Compare monthly and annual embedded eSignature API costs across DocuSign API, signNow API, and Dropbox Sign API by envelope volume."
+  authorSlug="claire-mercer"
+  reviewerSlug="david-alvarez"
+  datePublished="2026-12-24"
+  dateModified="2026-12-24"
+  lastReviewed="2026-12-24"
+  jsonLd={[appLd, breadcrumbLd]}
+>
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 pt-6 pb-8 space-y-6">
+    <header class="space-y-2">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">Embedded REST API Benchmark</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:var(--ink)">
+        Embedded eSignature API Cost Calculator
+      </h1>
+      <p class="text-sm" style="color:var(--muted)">
+        Compare DocuSign eSignature API (40–100 env/mo web caps) against signNow API (250–1,000/mo tiers) and Dropbox Sign API for SaaS products and portals.
+      </p>
+    </header>
+
+    <section class="matrix-panel p-4 sm:p-5 space-y-5">
+      <!-- Controls -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center pb-4 border-b" style="border-color:var(--border)">
+        <div class="md:col-span-5 space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold" style="color:var(--muted)">
+            <label for="api-env">Monthly API Envelopes</label>
+            <span class="font-mono font-bold tabular-nums" style="color:var(--ink)" id="api-env-lbl">400 / mo (4,800/yr)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="api-env" type="range" min="20" max="5000" step="20" value="400" class="w-full accent-indigo-700" />
+            <input id="api-env-num" aria-label="Monthly API envelopes" type="number" min="20" max="10000" step="10" value="400" class="w-20 rounded border px-2 py-1 font-mono text-xs font-bold text-right" style="background:var(--bg);border-color:var(--border);color:var(--ink)" />
+          </div>
+        </div>
+        <div class="md:col-span-7 flex flex-wrap items-center gap-4 text-xs font-medium" style="color:var(--ink)">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="api-embed" type="checkbox" checked class="rounded accent-indigo-700" />
+            <span>In-App Embedded Signing</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="api-bulk" type="checkbox" class="rounded accent-indigo-700" />
+            <span>Bulk Send / Webhooks</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="api-hipaa" type="checkbox" class="rounded accent-indigo-700" />
+            <span>HIPAA BAA Tier</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 3-Provider API Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b font-mono text-[11px] uppercase" style="background:var(--bg);border-color:var(--border);color:var(--muted)">
+              <th class="py-2.5 pl-3 pr-2">API Provider &amp; Tier</th>
+              <th class="py-2.5 px-2 text-right">Included / Mo</th>
+              <th class="py-2.5 px-2 text-right">Base + Overage / Mo</th>
+              <th class="py-2.5 px-2 text-right">Annual Total</th>
+              <th class="py-2.5 px-2 text-right">$/Envelope</th>
+              <th class="py-2.5 pl-2 pr-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="api-tbody" class="divide-y" style="border-color:var(--border-subtle)">
+            {initial.rows.map((row) => {
+              const isBest = row.id === initial.bestApiProvider.id;
+              const isDs = row.id === 'docusign-api';
+              return (
+                <tr class={isDs ? 'matrix-row-trap' : isBest ? 'matrix-row-best' : ''}>
+                  <td class="py-3 pl-3 pr-2">
+                    <div class="font-display font-bold" style="color:var(--ink)">{row.vendor} <span class="font-mono text-xs font-normal" style="color:var(--muted)">{row.tierName}</span></div>
+                    <div class="text-[11px] mt-0.5" style="color:var(--muted)">{row.tradeOff}</div>
+                  </td>
+                  <td class="py-3 px-2 text-right font-mono tabular-nums" style="color:var(--ink)">{row.includedMonthlyEnvelopes.toLocaleString('en-US')}</td>
+                  <td class="py-3 px-2 text-right font-mono tabular-nums" style="color:var(--ink)">
+                    {fmt(row.totalMonthlyUsd)}/mo
+                    <div class="text-[10px]" style="color:var(--muted)">
+                      {row.overageEnvelopesMo > 0 ? `${fmt(row.baseMonthlyUsd)} + ${fmt(row.overageMonthlyUsd)} overage` : 'Within included quota'}
+                    </div>
+                  </td>
+                  <td class="py-3 px-2 text-right font-mono font-extrabold tabular-nums" style="color:var(--ink)">
+                    {fmt(row.totalAnnualUsd)}/yr
+                    {row.savingsVsDocuSignAnnualUsd > 0 && (
+                      <div class="text-[10px] font-bold" style="color:var(--savings-deep)">Save {fmt(row.savingsVsDocuSignAnnualUsd)}/yr</div>
+                    )}
+                  </td>
+                  <td class="py-3 px-2 text-right font-mono font-bold tabular-nums" style="color:var(--ink)">${row.costPerEnvelopeUsd.toFixed(2)}</td>
+                  <td class="py-3 pl-2 pr-3 text-right whitespace-nowrap">
+                    <a
+                      href={`/api/go?p=${row.affiliateSlug}`}
+                      target="_blank"
+                      rel="sponsored nofollow noopener"
+                      class={isBest ? 'ui-btn-savings inline-block px-2.5 py-1.5 text-xs font-bold' : 'rounded border px-2.5 py-1.5 text-xs font-semibold'}
+                      style={!isBest ? 'border-color:var(--border);color:var(--ink);background:var(--surface)' : undefined}
+                    >
+                      {row.ctaLabel}
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button type="button" id="api-copy-md" class="rounded border px-3 py-1.5 text-xs font-semibold cursor-pointer" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+          Copy API Comparison (Markdown)
+        </button>
+        <span class="text-xs font-mono" style="color:var(--muted)" id="api-copy-status">
+          Modeled on published web developer rate cards (Dec 2026).
+        </span>
+      </div>
+    </section>
+
+    <MicroFeedbackBar context="esignature-api-cost-calculator" />
+  </div>
+
+  <ToolLandingGuide
+    toolName="Embedded eSignature API Cost Calculator"
+    authorSlug="claire-mercer"
+    reviewerSlug="david-alvarez"
+    lastTested="2026-12-24"
+    headings={{
+      directAnswer: 'eSignature API Monthly Cost Summary',
+      howToUse: 'Estimating SaaS Embedded Signing API Spend',
+      workedExample: 'Worked Example: 400 Embedded API Envelopes per Month',
+      formula: 'API Tier Quotas & Per-Envelope Overage Formula',
+      limitations: 'High-Volume Enterprise API Negotiations (>5,000/mo)',
+      privacy: 'Client-Side Execution for Engineering Volume Forecasts',
+      changelog: 'API Rate-Card Update Notes',
+      faq: 'eSignature API Pricing Questions',
+    }}
+    answerSummary="At 400 embedded signing envelopes per month (4,800/year), DocuSign API Intermediate ($300/mo for 100 envelopes) incurs 300 excess envelopes/mo at roughly $4.00 each ($18,000/year annualized), whereas signNow API Pro ($167/mo with 500 invites/mo included) totals $2,004/year — saving $15,996/year before custom enterprise negotiations."
+    workedExample={{
+      scenario: 'B2B vertical SaaS app embedding in-app customer agreements at 400 completed envelopes per month without bulk-send or HIPAA add-ons.',
+      inputs: [
+        { label: 'Monthly API Volume', value: '400 envelopes/month (4,800/yr)' },
+        { label: 'Embedded Signing Iframe', value: 'Required (Yes)' },
+        { label: 'Bulk Send / HIPAA', value: 'Not required (No)' },
+      ],
+      outputs: [
+        { label: 'DocuSign API Intermediate', value: '$1,500/mo ($18,000/yr · $3.75/env)' },
+        { label: 'Dropbox Sign API Standard', value: '$1,049/mo ($12,588/yr · $2.62/env)' },
+        { label: 'signNow API Pro (500/mo)', value: '$167/mo ($2,004/yr · $0.42/env)' },
+        { label: 'Annual Savings (signNow vs DocuSign)', value: '$15,996/yr' },
+      ],
+    }}
+    methodology={{
+      summary: 'Each API provider selects the lowest published web tier satisfying Embedded Signing, Bulk Send, and HIPAA flags, then prices envelopes above the monthly tier cap at published overage midpoints.',
+      formula: 'MonthlyTotal = TierBaseMo + max(0, MonthlyEnvelopes - TierIncluded) × OverageRate\nAnnualTotal = MonthlyTotal × 12',
+      sources: [
+        { label: 'DocuSign API Published Plan Pricing', url: 'https://www.docusign.com/products-and-pricing' },
+        { label: 'Dropbox Sign API Pricing Schedule', url: 'https://sign.dropbox.com/pricing' },
+      ],
+    }}
+    limitations={[
+      'Above 2,000–5,000 envelopes per month, all three vendors offer custom annual sales contracts that lower per-envelope unit cost below web list overages.',
+      'Sandbox environments are free across DocuSign, signNow, and Dropbox Sign, so prototype integration latency before locking an annual production commitment.',
+    ]}
+    concept={{
+      heading: 'Why Embedded Signing Doubles API Costs on DocuSign and Dropbox Sign',
+      paragraphs: [
+        'Entry-level API tiers ($50/mo on DocuSign Starter, $99/mo on Dropbox Sign Essentials) cap volume at 40–50 requests per month and restrict advanced white-label embedded signing or webhook throughput. As soon as a SaaS product crosses 100 monthly agreements, self-serve web tiers jump to $299–$480/month plus $2.50–$4.00 per extra envelope.',
+        'signNow API bundles 250 invites/month on Starter ($84/mo) and 500 invites/month on Pro ($167/mo), keeping unit cost under $0.50 per envelope through early-stage growth while still supporting REST webhooks and embedded signing links.',
+      ],
+    }}
+    faqs={[
+      {
+        question: 'Does DocuSign API Starter ($50/mo) include embedded signing?',
+        answer: 'DocuSign API Starter includes basic REST sending up to 40 envelopes/month, but production apps requiring advanced Connect webhooks, templates, or >40 envelopes/month quickly move to Intermediate ($300/mo) or Advanced ($480/mo).',
+      },
+      {
+        question: 'Can I switch API providers without rewriting every PDF template?',
+        answer: 'Yes. Standardize PDF field coordinates or text tags (e.g., anchor strings like /sig1/) in your document generator so switching from DocuSign to signNow API or Dropbox Sign API only changes the API adapter layer.',
+      },
+    ]}
+  />
+
+  <TopicClusterLinks
+    heading="Continue Exploring ESignCost Calculators"
+    pillar={{ title: '5-Provider eSignature Overage Diff Workbench', href: '/' }}
+    relatedTools={[
+      { title: 'DocuSign Envelope Overage Estimator', href: '/envelope-overage-calculator/', desc: 'Audit per-seat 100-envelope web plan overages.' },
+      { title: 'PDF Editor vs. eSign Bundle Calculator', href: '/pdf-editor-vs-esign-bundle/', desc: 'Compare Acrobat + DocuSign vs DocHub and pdfFiller.' },
+    ]}
+    relatedGuides={[
+      { title: 'DocuSign vs. signNow: 3-Year Team Cost', href: '/guides/docusign-vs-signnow-3-year-team-cost/', desc: 'Full 3-year license and overage comparison.' },
+      { title: 'eSignature Per-Seat vs. Per-Envelope Pricing', href: '/guides/esignature-per-seat-vs-per-envelope-pricing/', desc: 'Choose the cheapest pricing model for your send curve.' },
+    ]}
+  />
+</BaseLayout>
+
+<script>
+  import { calculateApiCost } from '../lib/esign-engine';
+  import { copySpecMarkdown } from '../lib/tool-ux';
+
+  const fmt = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+  const $ = (id: string) => document.getElementById(id);
+
+  const envSlider = $('api-env') as HTMLInputElement | null;
+  const envNum = $('api-env-num') as HTMLInputElement | null;
+  const embedChk = $('api-embed') as HTMLInputElement | null;
+  const bulkChk = $('api-bulk') as HTMLInputElement | null;
+  const hipaaChk = $('api-hipaa') as HTMLInputElement | null;
+  const tbody = $('api-tbody');
+
+  let latest = calculateApiCost({
+    monthlyEnvelopes: 400,
+    needEmbeddedSigning: true,
+    needBulkSend: false,
+    needHipaa: false,
+  });
+
+  function render() {
+    const mo = Math.max(20, Math.min(10000, Number(envNum?.value || 400)));
+    latest = calculateApiCost({
+      monthlyEnvelopes: mo,
+      needEmbeddedSigning: Boolean(embedChk?.checked),
+      needBulkSend: Boolean(bulkChk?.checked),
+      needHipaa: Boolean(hipaaChk?.checked),
+    });
+
+    if ($('api-env-lbl')) $('api-env-lbl')!.textContent = `${latest.monthlyEnvelopes.toLocaleString('en-US')} / mo (${latest.annualEnvelopes.toLocaleString('en-US')}/yr)`;
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    for (const row of latest.rows) {
+      const isBest = row.id === latest.bestApiProvider.id;
+      const isDs = row.id === 'docusign-api';
+      const tr = document.createElement('tr');
+      if (isDs) tr.className = 'matrix-row-trap';
+      else if (isBest) tr.className = 'matrix-row-best';
+
+      const td1 = document.createElement('td');
+      td1.className = 'py-3 pl-3 pr-2';
+      td1.innerHTML = `<div class="font-display font-bold" style="color:var(--ink)">${row.vendor} <span class="font-mono text-xs font-normal" style="color:var(--muted)">${row.tierName}</span></div><div class="text-[11px] mt-0.5" style="color:var(--muted)">${row.tradeOff}</div>`;
+
+      const td2 = document.createElement('td');
+      td2.className = 'py-3 px-2 text-right font-mono tabular-nums';
+      td2.style.color = 'var(--ink)';
+      td2.textContent = row.includedMonthlyEnvelopes.toLocaleString('en-US');
+
+      const td3 = document.createElement('td');
+      td3.className = 'py-3 px-2 text-right font-mono tabular-nums';
+      td3.style.color = 'var(--ink)';
+      td3.innerHTML = `${fmt(row.totalMonthlyUsd)}/mo<div class="text-[10px]" style="color:var(--muted)">${row.overageEnvelopesMo > 0 ? `${fmt(row.baseMonthlyUsd)} + ${fmt(row.overageMonthlyUsd)} overage` : 'Within included quota'}</div>`;
+
+      const td4 = document.createElement('td');
+      td4.className = 'py-3 px-2 text-right font-mono font-extrabold tabular-nums';
+      td4.style.color = 'var(--ink)';
+      td4.innerHTML = `${fmt(row.totalAnnualUsd)}/yr${row.savingsVsDocuSignAnnualUsd > 0 ? `<div class="text-[10px] font-bold" style="color:var(--savings-deep)">Save ${fmt(row.savingsVsDocuSignAnnualUsd)}/yr</div>` : ''}`;
+
+      const td5 = document.createElement('td');
+      td5.className = 'py-3 px-2 text-right font-mono font-bold tabular-nums';
+      td5.style.color = 'var(--ink)';
+      td5.textContent = `$${row.costPerEnvelopeUsd.toFixed(2)}`;
+
+      const td6 = document.createElement('td');
+      td6.className = 'py-3 pl-2 pr-3 text-right whitespace-nowrap';
+      const a = document.createElement('a');
+      a.setAttribute('href', `/api/go?p=${encodeURIComponent(row.affiliateSlug)}`);
+      a.target = '_blank';
+      a.rel = 'sponsored nofollow noopener';
+      a.textContent = row.ctaLabel;
+      a.className = isBest
+        ? 'ui-btn-savings inline-block px-2.5 py-1.5 text-xs font-bold'
+        : 'rounded border px-2.5 py-1.5 text-xs font-semibold';
+      if (!isBest) {
+        a.style.borderColor = 'var(--border)';
+        a.style.color = 'var(--ink)';
+        a.style.background = 'var(--surface)';
+      }
+      td6.appendChild(a);
+      tr.append(td1, td2, td3, td4, td5, td6);
+      tbody.appendChild(tr);
+    }
+  }
+
+  envSlider?.addEventListener('input', () => {
+    if (envNum) envNum.value = envSlider.value;
+    render();
+  });
+  envNum?.addEventListener('input', () => {
+    if (envSlider) envSlider.value = String(Math.min(5000, Number(envNum.value) || 20));
+    render();
+  });
+  [embedChk, bulkChk, hipaaChk].forEach((c) => c?.addEventListener('change', render));
+
+  $('api-copy-md')?.addEventListener('click', async () => {
+    const rows: Array<[string, string]> = latest.rows.map((r) => [
+      `${r.vendor} (${r.tierName})`,
+      `${fmt(r.totalMonthlyUsd)}/mo | ${fmt(r.totalAnnualUsd)}/yr ($${r.costPerEnvelopeUsd.toFixed(2)}/env)`,
+    ]);
+    const ok = await copySpecMarkdown(
+      `eSignature API Cost Diff (${latest.monthlyEnvelopes} Envelopes/mo)`,
+      rows,
+      window.location.href
+    );
+    if ($('api-copy-status') && ok) $('api-copy-status')!.textContent = 'Copied Markdown API table to clipboard.';
+  });
+
+  render();
+</script>

@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const authors = Array.isArray((SITE as any).authors) ? (SITE as any).authors : [];
+const metrics = Array.isArray((SITE as any).aboutMetrics) ? (SITE as any).aboutMetrics : [];
+const lastUpdated = String((SITE as any).lastUpdated || `${SITE.year}-12-24`);
+const reviewer = authors.find((a: any) => a.isReviewer) || authors[0];
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE.name}`,
+  url: `${SITE.url}/about/`,
+  dateModified: lastUpdated,
+  lastReviewed: lastUpdated,
+  ...(reviewer
+    ? {
+        reviewedBy: {
+          '@type': 'Person',
+          '@id': `${SITE.url}/authors/${reviewer.slug}/#person`,
+          name: reviewer.name,
+          url: `${SITE.url}/authors/${reviewer.slug}/`,
+        },
+      }
+    : {}),
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/brand-icon-512.png`,
+    email: SITE.email,
+    foundingDate: String((SITE as any).foundedYear || SITE.year),
+    description: SITE.description,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: SITE.email,
+      url: `${SITE.url}/contact/`,
+    },
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.url}/about/` },
+  ],
+};
+---
+<BaseLayout
+  title={`About ${SITE.name} | eSignature Cost Audit Team`}
+  description={`Meet the editors behind ${SITE.name}, how we verify 14 eSignature plans and overage caps, and our commercial firewall.`}
+  jsonLd={[aboutLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-9 text-sm leading-relaxed" style="color:var(--body)">
+    <header class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--accent)">About ESignCost</p>
+      <h1 class="font-display text-3xl font-extrabold tracking-tight" style="color:var(--ink)">About {SITE.name}</h1>
+      <p class="text-base" style="color:var(--ink)">
+        {SITE.name} ({SITE.domain}) builds deterministic browser-local eSignature cost calculators and 3-year renewal audits so small businesses, brokerages, and ops teams can expose hidden envelope overage penalties before signing an annual SaaS renewal.
+      </p>
+      <p class="text-xs" style="color:var(--muted)">Last updated: {lastUpdated} · <a href="/changelog/" class="underline font-medium" style="color:var(--accent)">View Changelog</a></p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">ESignCost Envelope &amp; Renewal Audit Mission</h2>
+      <p>
+        We track published annual and monthly seat tiers, 100-envelope per-user caps, overage fee ranges ($4.50–$7.00/envelope), embedded API quotas, and bundled PDF editor trade-offs across 14 plans from 8 major eSignature vendors.
+      </p>
+      <p>
+        We do <strong>not</strong> gate calculators behind lead forms, we do <strong>not</strong> hide vendor weaknesses when a partner plan is a poor fit (such as airSlate WorkFlow for 1–4 seat teams), and we do <strong>not</strong> upload your headcount or envelope numbers to remote servers.
+      </p>
+    </section>
+
+    {metrics.length > 0 && (
+      <section class="space-y-3">
+        <h2 class="text-lg font-bold" style="color:var(--ink)">ESignCost Operational Facts &amp; Dataset Scope</h2>
+        <div class="overflow-x-auto rounded-lg border" style="border-color:var(--border);background:var(--surface)">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <tbody>
+              {metrics.map((m: any) => (
+                <tr class="border-b last:border-b-0" style="border-color:var(--border-subtle)">
+                  <th class="px-4 py-2.5 font-semibold" style="color:var(--ink)">{m.label}</th>
+                  <td class="px-4 py-2.5">{m.value}</td>
+                  <td class="px-4 py-2.5 text-right text-xs font-mono opacity-75">as of {m.asOf}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">How ESignCost Verifies Vendor Pricing &amp; Formulas</h2>
+      <p>
+        Every calculator passes 16 deterministic unit assertions before deployment and is reviewed by a named contributor. Read our full standards on{' '}
+        <a href="/editorial-policy/" class="font-semibold underline" style="color:var(--accent)">Editorial Policy</a>,{' '}
+        <a href="/data-handling/" class="font-semibold underline" style="color:var(--accent)">How We Handle Your Data</a>, and{' '}
+        <a href="/changelog/" class="font-semibold underline" style="color:var(--accent)">Changelog</a>.
+      </p>
+    </section>
+
+    {authors.length > 0 && (
+      <section class="space-y-4">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-lg font-bold" style="color:var(--ink)">Editors &amp; Reviewers Behind ESignCost</h2>
+          <a href="/authors/" class="text-xs font-semibold underline" style="color:var(--accent)">All contributors →</a>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          {authors.map((person: any) => (
+            <div class="rounded-xl border p-4 space-y-2" style="background:var(--surface);border-color:var(--border)">
+              <div class="font-semibold" style="color:var(--ink)">
+                <a href={`/authors/${person.slug}/`} class="hover:underline">{person.name}</a>
+              </div>
+              <div class="text-xs font-medium" style="color:var(--accent)">{person.role}</div>
+              <p class="text-xs leading-relaxed" style="color:var(--muted)">{person.bio}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="space-y-2 rounded-xl border p-5" style="background:var(--surface-alt);border-color:var(--border)">
+      <h2 class="text-base font-bold" style="color:var(--ink)">Reporting an eSignature Price Change to ESignCost</h2>
+      <p>
+        Spotted a vendor price revision or envelope cap change? Visit our{' '}
+        <a href="/contact/" class="font-semibold underline" style="color:var(--accent)">Contact page</a> or email{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--accent)">{SITE.email}</a>. We respond within {(SITE as any).editorial?.responseTime || '2 business days'}.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

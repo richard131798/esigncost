@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const effectiveDate = String((SITE as any).lastUpdated || `${SITE.year}-12-24`);
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Privacy Policy', item: `${SITE.url}/privacy/` },
+  ],
+};
+---
+<BaseLayout
+  title={`Privacy Policy | ${SITE.name}`}
+  description={`Privacy Policy for ${SITE.name}: browser-local eSignature cost calculations, zero account collection, software referral disclosures, and user data rights.`}
+  jsonLd={[breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--body)">
+    <header class="border-b pb-6 space-y-2" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--accent)">ESignCost Privacy &amp; Data Protection</p>
+      <h1 class="font-display text-3xl font-extrabold tracking-tight" style="color:var(--ink)">ESignCost Privacy Policy</h1>
+      <p class="text-xs" style="color:var(--muted)">Effective Date: {effectiveDate} · Applies to {SITE.name} ({SITE.domain})</p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">1. ESignCost Zero-Account, Client-Side Architecture</h2>
+      <p>
+        {SITE.name} (<strong style="color:var(--ink)">{SITE.domain}</strong>) is a <strong style="color:var(--ink)">100% free, browser-local eSignature cost comparison utility</strong>. We do not offer user accounts, do not collect payment or billing information, and run all seat, envelope, and overage formulas directly inside your browser. For a plain-English breakdown, see{' '}
+        <a href="/data-handling/" class="font-semibold underline" style="color:var(--accent)">How We Handle Your Data</a>. Contact{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--accent)">{SITE.email}</a> for any privacy request.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">2. Scope of ESignCost Data Processed</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong style="color:var(--ink)">Local Calculator Inputs (Not Uploaded):</strong> Seat counts, envelope volumes, sender-skew sliders, and Light/Dark theme preferences stay inside your browser&apos;s <code class="font-mono">localStorage</code> / URL parameters and are never uploaded to our servers or used to train AI models.
+        </li>
+        <li>
+          <strong style="color:var(--ink)">Zero Account or Financial Collection:</strong> {SITE.name} never requests signups, passwords, credit card numbers, or billing addresses.
+        </li>
+        <li>
+          <strong style="color:var(--ink)">Aggregate Operational Telemetry:</strong> We collect anonymized page views, aggregate calculator interactions, outbound <code class="font-mono">/api/go</code> partner click counts, referral sources, and JavaScript error telemetry to keep our calculators fast and accurate.
+        </li>
+        <li>
+          <strong style="color:var(--ink)">Voluntary Editorial Correspondence:</strong> If you email{' '}
+          <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--accent)">{SITE.email}</a> to report a vendor rate change or bug, we use your email strictly to respond to your inquiry.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">3. ESignCost Storage &amp; Retention Schedule</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong style="color:var(--ink)">Local Browser Storage:</strong> Calculator inputs remain exclusively on your device (<strong style="color:var(--ink)">0 bytes</strong> stored on our servers) until you clear browser data.
+        </li>
+        <li>
+          <strong style="color:var(--ink)">First-Party Event &amp; Error Counters:</strong> Anonymized telemetry rows stored on Cloudflare D1 are retained for up to <strong style="color:var(--ink)">180 days</strong>; aggregate totals may be kept longer for capacity planning.
+        </li>
+        <li>
+          <strong style="color:var(--ink)">Voluntary Support Emails:</strong> Retained for up to <strong style="color:var(--ink)">24 months</strong> after resolution unless you request earlier deletion.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">4. Software Referral Partners &amp; Edge Infrastructure</h2>
+      <p>
+        We <strong style="color:var(--ink)">never sell or rent</strong> personal data. Minimal technical metadata interacts only with vetted infrastructure and software referral partners:
+      </p>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>
+          <strong style="color:var(--ink)">eSignature Software Referral Links:</strong> When you click an outbound software partner link routed via <code class="font-mono">/api/go</code> (such as signNow, airSlate, DocHub, or pdfFiller), the destination SaaS vendor or its referral tracking network may set an attribution cookie on its domain under its own privacy notice so we may earn a commission at zero extra cost to you.
+        </li>
+        <li>
+          <strong style="color:var(--ink)">Optional Contextual Advertising:</strong> {SITE.name} may display optional contextual ads; you may opt out of personalized ad targeting at{' '}
+          <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" class="font-semibold underline" style="color:var(--accent)">adssettings.google.com</a>{' '}
+          or via <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" class="font-semibold underline" style="color:var(--accent)">aboutads.info</a>.
+        </li>
+        <li>
+          <strong style="color:var(--ink)">Cloudflare Edge &amp; First-Party Telemetry:</strong> Cloudflare serves static pages, executes <code class="font-mono">/api/go</code> redirects, and records anonymized aggregate counters without recording calculator payloads or session videos.
+        </li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">5. Browser Cookie &amp; Opt-Out Controls</h2>
+      <p>
+        You may block cookies or clear <code class="font-mono">localStorage</code> in your browser at any time. Every calculator, 14-plan table, Markdown copy button, and PNG export on {SITE.name} runs at full functionality with cookies disabled.
+      </p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">6. GDPR, UK GDPR &amp; CCPA/CPRA Rights on ESignCost</h2>
+      <p>
+        Under applicable data protection laws, you may request access, correction, portability, or deletion of any voluntary correspondence you have sent us by emailing{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--accent)">{SITE.email}</a> with the subject line <em>&quot;Privacy Data Request&quot;</em>. We respond within <strong style="color:var(--ink)">14–30 calendar days</strong> at no charge.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

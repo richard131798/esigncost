@@ -1,0 +1,356 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolLandingGuide from '../components/ToolLandingGuide.astro';
+import MicroFeedbackBar from '../components/MicroFeedbackBar.astro';
+import TopicClusterLinks from '../components/TopicClusterLinks.astro';
+import { SITE } from '../config/site';
+import { calculateEnvelopeOverage } from '../lib/esign-engine';
+
+const initial = calculateEnvelopeOverage({
+  seats: 5,
+  annualEnvelopes: 850,
+  heaviestSenderSharePct: 50,
+  planTier: 'standard',
+  billing: 'annual',
+  overageRateUsd: 5.5,
+  poolingEnabled: false,
+});
+
+const fmt = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Envelope Overage Calculator', item: `${SITE.url}/envelope-overage-calculator/` },
+  ],
+};
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'DocuSign Envelope Overage Calculator',
+  url: `${SITE.url}/envelope-overage-calculator/`,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any (Browser-Based)',
+  offers: { '@type': 'Offer', price: '0.00', priceCurrency: 'USD' },
+};
+---
+
+<BaseLayout
+  title="DocuSign Envelope Overage Calculator | ESignCost"
+  description="Estimate DocuSign 100-envelope per-seat overage penalties ($4.50-$7.00/env), skew trap exposure, and savings from switching to signNow."
+  authorSlug="claire-mercer"
+  reviewerSlug="david-alvarez"
+  datePublished="2026-12-24"
+  dateModified="2026-12-24"
+  lastReviewed="2026-12-24"
+  jsonLd={[appLd, breadcrumbLd]}
+>
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 pt-6 pb-8 space-y-6">
+    <header class="space-y-2">
+      <p class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--trap)">Per-Seat Cap &amp; Skew Audit</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:var(--ink)">
+        DocuSign 100-Envelope Cap &amp; Overage Penalty Calculator
+      </h1>
+      <p class="text-sm" style="color:var(--muted)">
+        Isolate how much of your annual DocuSign renewal comes from base seats versus $4.50–$7.00 excess envelope charges when one coordinator sends 40%+ of team volume.
+      </p>
+    </header>
+
+    <section class="matrix-panel p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Inputs -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1 text-xs font-semibold" style="color:var(--muted)">
+            <span>DocuSign Plan Tier</span>
+            <select id="ov-tier" class="w-full rounded border px-2.5 py-2 text-sm font-medium" style="background:var(--bg);border-color:var(--border);color:var(--ink)">
+              <option value="standard" selected>Standard ($25/mo ann)</option>
+              <option value="business_pro">Business Pro ($40/mo ann)</option>
+            </select>
+          </label>
+          <label class="block space-y-1 text-xs font-semibold" style="color:var(--muted)">
+            <span>Billing Cycle</span>
+            <select id="ov-billing" class="w-full rounded border px-2.5 py-2 text-sm font-medium" style="background:var(--bg);border-color:var(--border);color:var(--ink)">
+              <option value="annual" selected>Annual</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-semibold" style="color:var(--muted)">
+            <label for="ov-seats">Licensed Seats</label>
+            <span class="font-mono font-bold" style="color:var(--ink)" id="ov-seats-lbl">5 seats</span>
+          </div>
+          <input id="ov-seats" type="range" min="1" max="50" value="5" class="w-full accent-indigo-700" />
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-semibold" style="color:var(--muted)">
+            <label for="ov-env">Total Annual Envelopes</label>
+            <span class="font-mono font-bold" style="color:var(--ink)" id="ov-env-lbl">850/yr</span>
+          </div>
+          <input id="ov-env" type="range" min="50" max="10000" step="25" value="850" class="w-full accent-indigo-700" />
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-semibold" style="color:var(--muted)">
+            <label for="ov-skew">Top Sender Share %</label>
+            <span class="font-mono font-bold" style="color:var(--trap)" id="ov-skew-lbl">50% (425 env)</span>
+          </div>
+          <input id="ov-skew" type="range" min="15" max="100" step="5" value="50" class="w-full accent-amber-600" />
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-semibold" style="color:var(--muted)">
+            <label for="ov-rate">Overage Rate ($/Extra Envelope)</label>
+            <span class="font-mono font-bold" style="color:var(--trap)" id="ov-rate-lbl">$5.50/env</span>
+          </div>
+          <input id="ov-rate" type="range" min="4.5" max="7.0" step="0.25" value="5.5" class="w-full accent-red-600" />
+        </div>
+
+        <label class="flex items-center gap-2 text-xs font-medium cursor-pointer pt-1" style="color:var(--ink)">
+          <input id="ov-pool" type="checkbox" class="rounded accent-indigo-700" />
+          <span>Contract includes Enterprise Team Pooling (share unused caps)</span>
+        </label>
+      </div>
+
+      <!-- Live Output Ledger -->
+      <div class="lg:col-span-7 flex flex-col justify-between gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div class="rounded-lg border p-3" style="background:var(--trap-soft);border-color:var(--trap-border)">
+            <div class="font-mono text-[11px] font-semibold" style="color:var(--trap)">Overage Penalty</div>
+            <div class="font-mono text-xl sm:text-2xl font-extrabold tabular-nums mt-1" style="color:var(--trap)" id="ov-penalty">{fmt(initial.overagePenaltyUsd)}</div>
+            <div class="font-mono text-[10px]" style="color:var(--muted)" id="ov-excess">{initial.billableExcessEnvelopes} excess env</div>
+          </div>
+          <div class="rounded-lg border p-3" style="background:var(--bg);border-color:var(--border)">
+            <div class="font-mono text-[11px] font-semibold" style="color:var(--muted)">DocuSign Total / Yr</div>
+            <div class="font-mono text-xl sm:text-2xl font-extrabold tabular-nums mt-1" style="color:var(--ink)" id="ov-total">{fmt(initial.totalAnnualUsd)}</div>
+            <div class="font-mono text-[10px]" style="color:var(--muted)" id="ov-per-env">${initial.effectiveCostPerEnvelopeUsd.toFixed(2)}/envelope</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 rounded-lg border p-3" style="background:var(--savings-soft);border-color:var(--savings-border)">
+            <div class="font-mono text-[11px] font-semibold" style="color:var(--savings-deep)">Save w/ signNow</div>
+            <div class="font-mono text-xl sm:text-2xl font-extrabold tabular-nums mt-1" style="color:var(--savings-deep)" id="ov-save">{fmt(initial.annualSavingsSwitchingToSignNowUsd)}/yr</div>
+            <div class="font-mono text-[10px]" style="color:var(--muted)" id="ov-save-3yr">3yr: {fmt(initial.threeYearSavingsUsd)}</div>
+          </div>
+        </div>
+
+        <!-- Breakdown Table -->
+        <div class="overflow-x-auto rounded-lg border" style="border-color:var(--border)">
+          <table class="w-full text-xs text-left">
+            <thead class="font-mono uppercase text-[10px]" style="background:var(--surface-alt);color:var(--muted)">
+              <tr>
+                <th class="px-3 py-2">Overage Metric</th>
+                <th class="px-3 py-2 text-right">Computed Value</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y font-mono tabular-nums" style="border-color:var(--border-subtle);color:var(--ink)">
+              <tr>
+                <td class="px-3 py-2 font-sans" style="color:var(--body)">Base Annual Seat Cost</td>
+                <td class="px-3 py-2 text-right font-bold" id="ov-row-base">{fmt(initial.baseAnnualUsd)}</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-sans" style="color:var(--body)">Heaviest Sender Volume (vs 100-env cap)</td>
+                <td class="px-3 py-2 text-right font-bold" id="ov-row-heavy">{initial.heaviestSenderEnvelopes} env/yr</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-sans" style="color:var(--body)">Overage Exposure Range ($4.50–$7.00/env)</td>
+                <td class="px-3 py-2 text-right font-bold" style="color:var(--trap)" id="ov-row-range">{fmt(initial.overageLowUsd)} – {fmt(initial.overageHighUsd)}</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-sans" style="color:var(--body)">Extra Skew Trap Penalty (Non-Pooled Delta)</td>
+                <td class="px-3 py-2 text-right font-bold" id="ov-row-skew-delta">{fmt(initial.skewTrapDeltaUsd)}</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-sans" style="color:var(--body)">signNow Equivalent Annual Total</td>
+                <td class="px-3 py-2 text-right font-bold" style="color:var(--savings-deep)" id="ov-row-sn">{fmt(initial.signNowTotalAnnualUsd)}/yr</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="ov-copy-btn" class="rounded border px-3 py-1.5 text-xs font-semibold cursor-pointer" style="background:var(--surface-alt);border-color:var(--border);color:var(--ink)">
+              Copy Overage Audit
+            </button>
+            <a href="/" class="rounded border px-3 py-1.5 text-xs font-semibold" style="background:var(--surface);border-color:var(--border);color:var(--accent)">
+              Open Full 5-Provider Diff →
+            </a>
+          </div>
+          <a
+            href="/api/go?p=signnow-business"
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            class="ui-btn-savings px-3.5 py-2 text-xs font-bold"
+          >
+            Escape Cap with signNow →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <MicroFeedbackBar context="envelope-overage-calculator" />
+  </div>
+
+  <ToolLandingGuide
+    toolName="DocuSign Envelope Overage Calculator"
+    authorSlug="claire-mercer"
+    reviewerSlug="david-alvarez"
+    lastTested="2026-12-24"
+    headings={{
+      directAnswer: 'DocuSign 100-Envelope Overage Exposure Summary',
+      howToUse: 'Auditing Per-Seat Skew on Your DocuSign Account',
+      workedExample: 'Worked Example: 5 Seats at 400 Envelopes (50% Skew Trap)',
+      formula: 'Pooled vs. Non-Pooled Overage Math',
+      limitations: 'When DocuSign Enterprise Pooling Changes These Numbers',
+      privacy: 'Local Calculation Privacy for Renewal Audits',
+      changelog: 'Overage Rate Verification Notes',
+      faq: 'DocuSign Cap & Overage Questions',
+    }}
+    answerSummary="Even when a 5-seat team sends only 400 envelopes per year — staying under the nominal 500-envelope total — a single coordinator sending 50% (200 envelopes) exceeds their 100-envelope per-seat cap by 100 envelopes, risking $450 to $700 in overages on non-pooled web plans unless upgraded or moved to signNow or DocHub."
+    workedExample={{
+      scenario: '5-seat brokerage on DocuSign Standard ($25/user/mo annual) sending 400 envelopes/yr total, where one office manager sends 200 envelopes and four agents send 50 each.',
+      inputs: [
+        { label: 'Plan & Seats', value: 'DocuSign Standard · 5 seats ($1,500/yr base)' },
+        { label: 'Total Volume', value: '400 envelopes/yr (under 500 nominal cap)' },
+        { label: 'Office Manager Share', value: '50% (200 envelopes sent by 1 seat)' },
+        { label: 'Overage Rate Modeled', value: '$5.50/extra envelope (non-pooled)' },
+      ],
+      outputs: [
+        { label: 'Pooled Excess', value: '0 envelopes ($0 if Enterprise pooled)' },
+        { label: 'Non-Pooled Skew Excess', value: '100 envelopes ($550 penalty)' },
+        { label: 'Effective Cost / Envelope', value: '$5.13/envelope ($2,050 total)' },
+        { label: 'signNow Business Alternative', value: '$480/yr (Save $1,570/yr)' },
+      ],
+    }}
+    methodology={{
+      summary: 'The estimator separates total volume into the top sender and remaining seats, evaluating both strict per-seat 100-envelope caps and pooled team allowances.',
+      formula: 'NonPooledExcess = max(0, TopSenderEnv - 100) + max(0, (TotalEnv - TopSenderEnv) - (Seats - 1) × 100)\nOveragePenalty = BillableExcess × Rate ($4.50 to $7.00)',
+      sources: [
+        { label: 'DocuSign Standard & Business Pro Pricing Page', url: 'https://www.docusign.com/products-and-pricing' },
+      ],
+    }}
+    limitations={[
+      'DocuSign sales-negotiated Enterprise accounts frequently replace web-plan 100-envelope caps with custom annual pools.',
+      'Draft or voided envelopes generally do not count against sent quotas, whereas resent or corrected envelopes may vary by workflow.',
+    ]}
+    concept={{
+      heading: 'Pooled Envelopes vs. Per-Seat Skew: What Renewal Teams Miss',
+      paragraphs: [
+        'DocuSign advertises 100 envelopes per user per year on Standard and Business Pro. Buyers naturally multiply 5 seats by 100 envelopes and assume they have 500 unrestricted sends. When one power user handles onboarding, listings, or vendor onboarding while executives rarely send envelopes, that single seat crosses 100 envelopes mid-year.',
+        'At renewal or mid-term review, accounts either pay $4.50 to $7.00 per excess envelope or buy an extra prepaid block. Auditing your sender distribution before your 30-day auto-renewal notice window gives you leverage to migrate high-volume workflows to signNow or DocHub Pro.',
+      ],
+    }}
+    faqs={[
+      {
+        question: 'How much does DocuSign charge per envelope over 100?',
+        answer: 'Reported overage invoices and add-on web packs typically range from $4.50 to $7.00 per extra envelope depending on plan tier and contract terms. We model $5.50 as the default midpoint and let you slide between $4.50 and $7.00.',
+      },
+      {
+        question: 'Does DocuSign block sending immediately at envelope 101?',
+        answer: 'Typically DocuSign allows sending to continue briefly while flagging the account for overage billing or an account-executive upgrade outreach, which often results in a retroactive true-up or forced annual seat tier increase.',
+      },
+      {
+        question: 'How does signNow handle extra envelopes above 100 per user?',
+        answer: 'signNow Business ($8/user/mo annual) pools invites cleanly and offers add-on invite packs or Site License pricing near $1.50 per invite — roughly one-quarter of DocuSign’s overage rate.',
+      },
+    ]}
+  />
+
+  <TopicClusterLinks
+    heading="Related ESignCost Overage & Pricing Tools"
+    pillar={{ title: '5-Provider eSignature Overage Diff Workbench', href: '/' }}
+    relatedTools={[
+      { title: 'Embedded eSignature API Cost Calculator', href: '/esignature-api-cost-calculator/', desc: 'Compare DocuSign API vs signNow API vs Dropbox Sign API.' },
+      { title: '14-Plan eSignature Pricing Chart', href: '/chart/', desc: 'Full rate card and envelope cap table across 8 vendors.' },
+    ]}
+    relatedGuides={[
+      { title: 'DocuSign 100-Envelope Limit & Overage Fees', href: '/guides/docusign-100-envelope-limit-overage-fees/', desc: 'Detailed breakdown of triggers and migration playbooks.' },
+      { title: 'eSignature Per-Seat vs. Per-Envelope Pricing', href: '/guides/esignature-per-seat-vs-per-envelope-pricing/', desc: 'Which billing structure wins at 200 vs 2,500 envelopes/yr.' },
+    ]}
+  />
+</BaseLayout>
+
+<script>
+  import { calculateEnvelopeOverage, type BillingCycle } from '../lib/esign-engine';
+  import { safeCopyText } from '../lib/tool-ux';
+
+  const fmt = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+  const $ = (id: string) => document.getElementById(id);
+
+  const tierEl = $('ov-tier') as HTMLSelectElement | null;
+  const billEl = $('ov-billing') as HTMLSelectElement | null;
+  const seatsEl = $('ov-seats') as HTMLInputElement | null;
+  const envEl = $('ov-env') as HTMLInputElement | null;
+  const skewEl = $('ov-skew') as HTMLInputElement | null;
+  const rateEl = $('ov-rate') as HTMLInputElement | null;
+  const poolEl = $('ov-pool') as HTMLInputElement | null;
+
+  let latest = calculateEnvelopeOverage({
+    seats: 5,
+    annualEnvelopes: 850,
+    heaviestSenderSharePct: 50,
+    planTier: 'standard',
+    billing: 'annual',
+    overageRateUsd: 5.5,
+    poolingEnabled: false,
+  });
+
+  function update() {
+    latest = calculateEnvelopeOverage({
+      seats: Number(seatsEl?.value || 5),
+      annualEnvelopes: Number(envEl?.value || 850),
+      heaviestSenderSharePct: Number(skewEl?.value || 50),
+      planTier: tierEl?.value === 'business_pro' ? 'business_pro' : 'standard',
+      billing: (billEl?.value === 'monthly' ? 'monthly' : 'annual') as BillingCycle,
+      overageRateUsd: Number(rateEl?.value || 5.5),
+      poolingEnabled: Boolean(poolEl?.checked),
+    });
+
+    if ($('ov-seats-lbl')) $('ov-seats-lbl')!.textContent = `${latest.seats} seats`;
+    if ($('ov-env-lbl')) $('ov-env-lbl')!.textContent = `${latest.annualEnvelopes.toLocaleString('en-US')}/yr`;
+    if ($('ov-skew-lbl')) $('ov-skew-lbl')!.textContent = `${Number(skewEl?.value || 50)}% (${latest.heaviestSenderEnvelopes} env)`;
+    if ($('ov-rate-lbl')) $('ov-rate-lbl')!.textContent = `$${Number(rateEl?.value || 5.5).toFixed(2)}/env`;
+
+    if ($('ov-penalty')) $('ov-penalty')!.textContent = fmt(latest.overagePenaltyUsd);
+    if ($('ov-excess')) $('ov-excess')!.textContent = `${latest.billableExcessEnvelopes.toLocaleString('en-US')} excess env`;
+    if ($('ov-total')) $('ov-total')!.textContent = fmt(latest.totalAnnualUsd);
+    if ($('ov-per-env')) $('ov-per-env')!.textContent = `$${latest.effectiveCostPerEnvelopeUsd.toFixed(2)}/envelope`;
+    if ($('ov-save')) $('ov-save')!.textContent = `${fmt(latest.annualSavingsSwitchingToSignNowUsd)}/yr`;
+    if ($('ov-save-3yr')) $('ov-save-3yr')!.textContent = `3yr: ${fmt(latest.threeYearSavingsUsd)}`;
+
+    if ($('ov-row-base')) $('ov-row-base')!.textContent = fmt(latest.baseAnnualUsd);
+    if ($('ov-row-heavy')) $('ov-row-heavy')!.textContent = `${latest.heaviestSenderEnvelopes.toLocaleString('en-US')} env/yr`;
+    if ($('ov-row-range')) $('ov-row-range')!.textContent = `${fmt(latest.overageLowUsd)} – ${fmt(latest.overageHighUsd)}`;
+    if ($('ov-row-skew-delta')) $('ov-row-skew-delta')!.textContent = fmt(latest.skewTrapDeltaUsd);
+    if ($('ov-row-sn')) $('ov-row-sn')!.textContent = `${fmt(latest.signNowTotalAnnualUsd)}/yr`;
+  }
+
+  [tierEl, billEl, seatsEl, envEl, skewEl, rateEl, poolEl].forEach((el) => {
+    el?.addEventListener('input', update);
+    el?.addEventListener('change', update);
+  });
+
+  $('ov-copy-btn')?.addEventListener('click', async () => {
+    const txt = [
+      `DocuSign Overage Audit (${latest.planName} · ${latest.seats} seats · ${latest.annualEnvelopes} env/yr)`,
+      `Base Seats: ${fmt(latest.baseAnnualUsd)}/yr`,
+      `Overage Penalty (${latest.billableExcessEnvelopes} excess env): ${fmt(latest.overagePenaltyUsd)}/yr`,
+      `Total DocuSign Annual Cost: ${fmt(latest.totalAnnualUsd)}/yr ($${latest.effectiveCostPerEnvelopeUsd.toFixed(2)}/env)`,
+      `signNow Equivalent: ${fmt(latest.signNowTotalAnnualUsd)}/yr (Save ${fmt(latest.annualSavingsSwitchingToSignNowUsd)}/yr)`,
+      `Source: ${window.location.href}`,
+    ].join('\n');
+    const ok = await safeCopyText(txt);
+    const btn = $('ov-copy-btn');
+    if (btn && ok) {
+      const orig = btn.textContent;
+      btn.textContent = 'Copied Audit ✓';
+      setTimeout(() => { btn.textContent = orig; }, 2000);
+    }
+  });
+
+  update();
+</script>

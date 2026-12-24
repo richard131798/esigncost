@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const dh = (SITE as any).dataHandling || {};
+const lastReviewed = String(dh.lastReviewed || (SITE as any).lastUpdated || `${SITE.year}-12-24`);
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Data Handling', item: `${SITE.url}/data-handling/` },
+  ],
+};
+---
+<BaseLayout
+  title={`How ESignCost Handles Your Data | ${SITE.name}`}
+  description={`Plain-English explanation of browser-local calculator execution, zero server storage, and zero AI training on ${SITE.name}.`}
+  dateModified={lastReviewed}
+  lastReviewed={lastReviewed}
+  jsonLd={[breadcrumbLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--body)">
+    <header class="space-y-3 border-b pb-6" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--accent)">ESignCost Data &amp; Security</p>
+      <h1 class="font-display text-3xl font-extrabold tracking-tight" style="color:var(--ink)">How ESignCost Handles Your Data</h1>
+      <p class="text-xs" style="color:var(--muted)">
+        Last reviewed: {lastReviewed} · Security inquiries:{' '}
+        <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--accent)">{SITE.email}</a>
+      </p>
+    </header>
+
+    <section class="rounded-xl border p-5 space-y-2" style="background:var(--accent-soft);border-color:var(--accent-border)">
+      <h2 class="text-base font-bold" style="color:var(--ink)">ESignCost Browser-Local Processing Summary</h2>
+      <p style="color:var(--ink)">{dh.oneLineSummary}</p>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">ESignCost Technical Data-Handling Matrix</h2>
+      <div class="overflow-x-auto rounded-xl border" style="border-color:var(--border);background:var(--surface)">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <tbody>
+            <tr class="border-b" style="border-color:var(--border-subtle)">
+              <th class="px-4 py-3 font-semibold w-44" style="color:var(--ink)">Where calculations run</th>
+              <td class="px-4 py-3">{dh.processing}</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--border-subtle)">
+              <th class="px-4 py-3 font-semibold" style="color:var(--ink)">Sent to third parties?</th>
+              <td class="px-4 py-3">{dh.thirdParties}</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--border-subtle)">
+              <th class="px-4 py-3 font-semibold" style="color:var(--ink)">Retention period</th>
+              <td class="px-4 py-3">{dh.retention}</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--border-subtle)">
+              <th class="px-4 py-3 font-semibold" style="color:var(--ink)">Transport encryption</th>
+              <td class="px-4 py-3">{dh.encryption}</td>
+            </tr>
+            <tr class="border-b" style="border-color:var(--border-subtle)">
+              <th class="px-4 py-3 font-semibold" style="color:var(--ink)">Used for AI training?</th>
+              <td class="px-4 py-3">{dh.aiTraining}</td>
+            </tr>
+            <tr>
+              <th class="px-4 py-3 font-semibold" style="color:var(--ink)">Account required?</th>
+              <td class="px-4 py-3">{dh.accountRequired}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-bold" style="color:var(--ink)">Procurement &amp; Contract Safety Guidance</h2>
+      <p>{dh.recommendation}</p>
+    </section>
+
+    <section class="space-y-2 border-t pt-6" style="border-color:var(--border)">
+      <p>
+        For full legal terms covering cookies, telemetry, and GDPR/CCPA rights, read our{' '}
+        <a href="/privacy/" class="font-semibold underline" style="color:var(--accent)">Privacy Policy</a>.
+        Need to request data deletion or report a security issue? Visit our{' '}
+        <a href="/contact/" class="font-semibold underline" style="color:var(--accent)">Contact page</a>.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

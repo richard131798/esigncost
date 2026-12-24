@@ -1,0 +1,162 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import TopicClusterLinks, { type ClusterLinkItem } from '../components/TopicClusterLinks.astro';
+import { SITE } from '../config/site';
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow?: string;
+  answerHeading?: string;
+  answerFirst: string;
+  authorSlug?: string;
+  reviewerSlug?: string;
+  datePublished?: string;
+  dateModified?: string;
+  lastReviewed?: string;
+  citations?: string[];
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  pillar?: ClusterLinkItem;
+  relatedTools?: ClusterLinkItem[];
+  relatedGuides?: ClusterLinkItem[];
+  clusterHeading?: string;
+}
+
+const {
+  title,
+  description,
+  eyebrow = 'ESignCost Procurement Guide',
+  answerHeading = 'ESignCost Bottom-Line Verdict',
+  answerFirst,
+  authorSlug,
+  reviewerSlug,
+  datePublished = String((SITE as any).lastUpdated || `${SITE.year}-12-24`),
+  dateModified = String((SITE as any).lastUpdated || `${SITE.year}-12-24`),
+  lastReviewed,
+  citations = [`${SITE.url}/editorial-policy/`],
+  jsonLd,
+  pillar = { title: 'ESignCost 5-Provider Overage Diff Workbench', href: '/' },
+  relatedTools = [
+    {
+      title: 'DocuSign Envelope Overage Estimator',
+      href: '/envelope-overage-calculator/',
+      desc: 'Calculate per-seat skew penalties at $4.50–$7.00 per extra envelope.',
+    },
+    {
+      title: '14-Plan eSignature Pricing & Cap Chart',
+      href: '/chart/',
+      desc: 'Compare seat prices, envelope caps, and trade-offs across 8 vendors.',
+    },
+  ],
+  relatedGuides = [],
+  clusterHeading,
+} = Astro.props;
+
+const resolvedClusterHeading = clusterHeading || `Next ESignCost Tools for ${eyebrow}`;
+
+const blogBasePath = `${(SITE.blogBasePath || '/guides').replace(/\/+$/, '')}/`;
+const blogLabel = SITE.blogLabel || 'Guides';
+const authors = Array.isArray((SITE as any).authors) ? (SITE as any).authors : [];
+const author = authors.find((a: any) => a.slug === authorSlug) || authors.find((a: any) => !a.isReviewer) || authors[0];
+const reviewer = authors.find((a: any) => a.slug === reviewerSlug) || authors.find((a: any) => a.isReviewer) || author;
+const cleanPathname = Astro.url.pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '') || '/';
+const pageUrl = new URL(cleanPathname, SITE.url).toString();
+const extraJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: blogLabel, item: `${SITE.url}${blogBasePath}` },
+    { '@type': 'ListItem', position: 3, name: title, item: pageUrl },
+  ],
+};
+
+const techArticleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  url: pageUrl,
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': pageUrl,
+  },
+  inLanguage: (SITE as any).lang || 'en',
+  datePublished,
+  dateModified,
+  ...(author
+    ? {
+        author: {
+          '@type': 'Person',
+          '@id': `${SITE.url}/authors/${author.slug}/#person`,
+          name: author.name,
+          url: `${SITE.url}/authors/${author.slug}/`,
+          ...(author.role ? { jobTitle: author.role } : {}),
+        },
+      }
+    : {}),
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${SITE.url}/brand-icon-512.png`,
+    },
+  },
+  ...(Array.isArray(citations) && citations.length > 0 ? { citation: citations } : {}),
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  authorSlug={author?.slug}
+  reviewerSlug={reviewer?.slug}
+  datePublished={datePublished}
+  dateModified={dateModified}
+  lastReviewed={lastReviewed || dateModified}
+  jsonLd={[techArticleLd, breadcrumbLd, ...extraJsonLd]}
+>
+  <article class="mx-auto max-w-3xl px-4 py-10 sm:px-6 space-y-8 text-sm leading-relaxed" style="color:var(--body)">
+    <header class="space-y-3 border-b pb-5" style="border-color:var(--border)">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider" style="color:var(--accent)">{eyebrow}</p>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight" style="color:var(--ink)">{title}</h1>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" style="color:var(--muted)">
+        {author && (
+          <span>
+            By <a href={`/authors/${author.slug}/`} class="font-semibold underline" style="color:var(--ink)">{author.name}</a>
+          </span>
+        )}
+        {reviewer && (
+          <span>
+            · Reviewed by <a href={`/authors/${reviewer.slug}/`} class="font-semibold underline" style="color:var(--ink)">{reviewer.name}</a>
+          </span>
+        )}
+        <span>· Updated <time datetime={dateModified} class="font-mono font-semibold" style="color:var(--ink)">{dateModified}</time></span>
+        <span>· <a href="/editorial-policy/" class="underline" style="color:var(--accent)">Editorial Policy</a></span>
+      </div>
+    </header>
+
+    <section class="rounded-lg border-l-4 border p-4 sm:p-5 space-y-2" style="background:var(--accent-soft);border-color:var(--accent-border);border-left-color:var(--accent)" data-track-sec="answer-first">
+      <h2 class="font-mono text-xs font-bold uppercase tracking-wider" style="color:var(--accent)">{answerHeading}</h2>
+      <p class="text-sm sm:text-base font-medium" style="color:var(--ink)">{answerFirst}</p>
+    </section>
+
+    <div class="space-y-6">
+      <slot />
+    </div>
+  </article>
+
+  <TopicClusterLinks
+    heading={resolvedClusterHeading}
+    pillar={pillar}
+    relatedTools={relatedTools}
+    relatedGuides={[
+      { title: 'All ESignCost Procurement Guides', href: blogBasePath, desc: 'Compare envelope caps, PDF bundles, and 3-year SaaS quotes.' },
+      ...relatedGuides,
+    ]}
+  />
+</BaseLayout>

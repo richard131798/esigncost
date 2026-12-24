@@ -1,0 +1,145 @@
+---
+import GuideArticleLayout from '../../layouts/GuideArticleLayout.astro';
+import { SITE } from '../../config/site';
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'How much cheaper is signNow than DocuSign over 3 years for a 5-seat team?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'For a 5-seat team sending 900 envelopes per year, DocuSign Standard totals $11,422 over 3 years (with 7% annual base uplift and $5.50 overages) versus $3,284 on signNow Business — a verified 3-year savings of $8,138.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'What features do you give up when switching from DocuSign to signNow?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'signNow has a more utilitarian user interface, fewer native enterprise CLM add-ons, and a smaller third-party integration directory than DocuSign. However, core ESIGN/UETA audit trails, reusable templates, bulk invites, and REST APIs are all included at a fraction of the price.',
+      },
+    },
+  ],
+};
+---
+
+<GuideArticleLayout
+  title="DocuSign vs. signNow: 3-Year Team Cost Audit (2026)"
+  description="Compare 3-year total cost of ownership between DocuSign and signNow for 5, 12, and 25 seat teams including overages and renewal uplifts."
+  eyebrow="3-Year SaaS TCO Audit"
+  answerHeading="DocuSign vs. signNow 3-Year Cost Verdict"
+  answerFirst="Across 3 years, signNow Business ($8/user/mo annual) and Business Premium ($15/user/mo annual) cut total eSignature spend by 65% to 72% versus DocuSign Standard and Business Pro. A 5-seat team sending 900 envelopes/yr saves $8,138 over 3 years, while a 12-seat HR/Ops team sending 2,400 envelopes/yr saves $26,385 over 3 years."
+  authorSlug="claire-mercer"
+  reviewerSlug="david-alvarez"
+  citations={[
+    'https://www.docusign.com/products-and-pricing',
+    `${SITE.url}/`,
+    `${SITE.url}/chart/`,
+  ]}
+  jsonLd={[faqLd]}
+  relatedTools={[
+    {
+      title: '5-Provider eSignature Overage Diff Workbench',
+      href: '/',
+      desc: 'View the live 3-year cumulative SVG trajectory for your exact seat count.',
+    },
+    {
+      title: 'Embedded eSignature API Cost Calculator',
+      href: '/esignature-api-cost-calculator/',
+      desc: 'Compare DocuSign API vs signNow API developer tiers.',
+    },
+  ]}
+  relatedGuides={[
+    {
+      title: 'DocuSign 100-Envelope Limit & Overage Fees',
+      href: '/guides/docusign-100-envelope-limit-overage-fees/',
+      desc: 'Why overage fees double Year-1 DocuSign bills.',
+    },
+    {
+      title: 'Best DocuSign Alternatives for Real Estate Teams',
+      href: '/guides/best-docusign-alternatives-for-real-estate-teams/',
+      desc: 'Brokerage-specific template and mobile signing trade-offs.',
+    },
+  ]}
+>
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">3-Year Total Cost Comparison: 5, 12, and 25 Seat Teams</h2>
+    <p>
+      Comparing Year-1 promotional seat quotes hides the real compounding gap in SaaS renewals. Our 3-year model incorporates published annual seat rates, envelope overages ($5.50 midpoint on DocuSign vs ~$1.50 extra-invite packs on signNow), and standard annual base renewal escalators (7% on DocuSign vs 3% on signNow):
+    </p>
+    <div class="overflow-x-auto rounded-lg border" style="border-color:var(--border);background:var(--surface)">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead>
+          <tr class="border-b font-mono uppercase text-[11px]" style="background:var(--surface-alt);border-color:var(--border);color:var(--muted)">
+            <th class="py-2.5 px-3">Team Profile</th>
+            <th class="py-2.5 px-3 text-right">DocuSign 3-Yr</th>
+            <th class="py-2.5 px-3 text-right">signNow 3-Yr</th>
+            <th class="py-2.5 px-3 text-right">3-Year Savings</th>
+            <th class="py-2.5 px-3 text-right">Savings %</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y font-mono tabular-nums" style="border-color:var(--border-subtle);color:var(--ink)">
+          <tr>
+            <td class="py-2.5 px-3 font-sans font-semibold">5 Seats · 900 env/yr (Standard vs Business)</td>
+            <td class="py-2.5 px-3 text-right" style="color:var(--trap)">$11,422</td>
+            <td class="py-2.5 px-3 text-right font-bold">$3,284</td>
+            <td class="py-2.5 px-3 text-right font-bold" style="color:var(--savings-deep)">$8,138</td>
+            <td class="py-2.5 px-3 text-right font-bold" style="color:var(--savings-deep)">71%</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-sans font-semibold">12 Seats · 2,400 env/yr (Biz Pro vs Biz Prem)</td>
+            <td class="py-2.5 px-3 text-right" style="color:var(--trap)">$38,318</td>
+            <td class="py-2.5 px-3 text-right font-bold">$12,079</td>
+            <td class="py-2.5 px-3 text-right font-bold" style="color:var(--savings-deep)">$26,239</td>
+            <td class="py-2.5 px-3 text-right font-bold" style="color:var(--savings-deep)">68%</td>
+          </tr>
+          <tr>
+            <td class="py-2.5 px-3 font-sans font-semibold">25 Seats · 4,800 env/yr (Biz Pro vs Biz Prem)</td>
+            <td class="py-2.5 px-3 text-right" style="color:var(--trap)">$76,558</td>
+            <td class="py-2.5 px-3 text-right font-bold">$24,242</td>
+            <td class="py-2.5 px-3 text-right font-bold" style="color:var(--savings-deep)">$52,316</td>
+            <td class="py-2.5 px-3 text-right font-bold" style="color:var(--savings-deep)">68%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs" style="color:var(--muted)">
+      Want to inspect <a href="/api/go?p=signnow-business" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">current signNow Business &amp; Premium plans</a> or compare against <a href="/api/go?p=airslate-workflow" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">airSlate WorkFlow flat team bundles</a>? Test your exact seat count on the <a href="/" class="underline font-semibold" style="color:var(--accent)">ESignCost Workbench</a>.
+    </p>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">Honest Feature &amp; UX Trade-Offs Between DocuSign and signNow</h2>
+    <ul class="list-disc pl-5 space-y-2">
+      <li><strong>Where signNow clearly wins:</strong> Annual seat price ($8 vs $25 on base team tiers; $15 vs $40 on bulk-send tiers), 73% lower extra-invite costs (~$1.50 vs $5.50), faster self-serve developer API onboarding ($84–$167/mo for 250–500 invites/mo), and straightforward team template sharing.</li>
+      <li><strong>Where DocuSign still holds an edge:</strong> Brand recognition with enterprise procurement teams, deeper pre-built Salesforce/Workday CLM modules, and slightly more polished mobile signer animations.</li>
+      <li><strong>What neither tool includes natively:</strong> Full standalone PDF text editing. If your team edits contract clauses inside PDFs before routing, pair your audit with our <a href="/pdf-editor-vs-esign-bundle/" class="underline font-semibold" style="color:var(--accent)">PDF Editor vs. eSign Bundle Calculator</a> to compare <a href="/api/go?p=dochub-pro" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">DocHub Pro</a> and <a href="/api/go?p=pdffiller-plus" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">pdfFiller Plus</a>.</li>
+    </ul>
+    <pre class="overflow-x-auto rounded-lg border p-3 font-mono text-xs" style="background:var(--surface);border-color:var(--border);color:var(--ink)">3-Year Cumulative = Base × (1 + (1 + u) + (1 + u)^2) + 3 × AnnualOverage
+Where u = 0.07 (DocuSign renewal escalator) vs u = 0.03 (signNow benchmark)</pre>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">3-Year DocuSign vs. signNow Migration Checklist</h2>
+    <ol class="list-decimal pl-5 space-y-2">
+      <li>Download all completed DocuSign PDFs and Certificates of Completion before closing seats (DocuSign restricts portal downloads after downgrade).</li>
+      <li>Export your top 10 reusable templates and recreate their signature field anchors in <a href="/api/go?p=signnow-business" target="_blank" rel="sponsored nofollow noopener" class="underline font-semibold" style="color:var(--accent)">signNow</a> during a 14-day overlap window.</li>
+      <li>Send a written non-renewal notice at least 35 days before your DocuSign contract anniversary to block auto-renewal billing.</li>
+    </ol>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="font-display text-xl font-bold" style="color:var(--ink)">DocuSign vs. signNow Cost Questions</h2>
+    <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+      <summary class="cursor-pointer font-semibold" style="color:var(--ink)">How much cheaper is signNow than DocuSign over 3 years for a 5-seat team?</summary>
+      <p class="mt-2">At 5 seats and 900 envelopes/yr, signNow Business saves $8,138 over 3 years ($3,284 vs $11,422 on DocuSign Standard with overages and 7% annual base uplift).</p>
+    </details>
+    <details open class="rounded-lg border p-4" style="background:var(--surface);border-color:var(--border)">
+      <summary class="cursor-pointer font-semibold" style="color:var(--ink)">What features do you give up when switching from DocuSign to signNow?</summary>
+      <p class="mt-2">You trade DocuSign’s enterprise CLM ecosystem and name recognition for a simpler interface while keeping ESIGN/UETA audit trails, reusable team templates, bulk invites, and much lower envelope overage rates.</p>
+    </details>
+  </section>
+</GuideArticleLayout>
